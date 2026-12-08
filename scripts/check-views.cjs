@@ -197,7 +197,7 @@ const brandingPalette = {
 const common = {
   appName: "Plantões",
   companyName: "Empresa Exemplo",
-  appVersion: "1.1.0",
+  appVersion: "1.1.1",
   branding,
   brandingPalette,
   brandPresets: [
@@ -258,7 +258,7 @@ const common = {
   formatWeekdayBR: (value) => String(value),
   monthLabel: (value) => `Mês ${value}`,
   weekRangeLabel: (start, time) => `${start} até ${time}`,
-  weekRangeShort: (start) => `${start}`,
+  weekRangeShort: (start, weekday) => `${start} (${weekday ?? 1})`,
   contrastColor: () => "#ffffff",
 };
 

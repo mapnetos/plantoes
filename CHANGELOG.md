@@ -4,6 +4,21 @@ Todas as mudanças relevantes do projeto são registradas aqui.
 O formato segue [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/) e o projeto usa
 [Versionamento Semântico](https://semver.org/lang/pt-BR/).
 
+## [1.1.1] - 2026-12-09
+
+### Corrigido
+
+- **Cache de CSS/JS**: os arquivos estáticos eram servidos por 7 dias sem troca de URL, então o HTML
+  1.1.0 carregava o CSS/JS antigos (ícones gigantes, menu quebrado). Layouts agora usam
+  `/css/app.css?v=versão` e `/js/app.js?v=versão`.
+- Botão de três traços (menu mobile) aparecia no desktop por conflito de especificidade com
+  `.icon-btn`; agora só é exibido em telas de até 900 px.
+- Linha “Feriado —” aparecia no painel flutuante mesmo sem feriado; o atributo `hidden` passou a
+  vencer o `display:flex`.
+- Períodos exibidos terminavam no domingo, embora a troca ocorra na segunda às 10h. Rótulos de
+  período agora terminam no próximo dia/horário de troca.
+- Rótulos de cor do menu lateral agora se adaptam a paletas claras/escuras.
+
 ## [1.1.0] - 2026-12-09
 
 ### Adicionado

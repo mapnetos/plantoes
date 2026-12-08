@@ -39,7 +39,7 @@
       </div>
       <div class="hero-period">
         <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M7 3v3m10-3v3M4 9h16M5 5h14a1 1 0 0 1 1 1v13a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1Z" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg>
-        <span><%= weekRangeShort(current.weekStart.toISOString().slice(0, 10)) %></span>
+        <span><%= weekRangeShort(current.weekStart.toISOString().slice(0, 10), settings ? settings.handoffWeekday : 1) %></span>
       </div>
       <div class="hero-actions">
         <a class="btn btn-dark" href="/calendario">Abrir calendário</a>
@@ -165,7 +165,7 @@
             </span>
             <div class="week-item-main">
               <strong><%= item.employee.name %></strong>
-              <span><%= weekRangeShort(item.weekStart.toISOString().slice(0, 10)) %></span>
+              <span><%= weekRangeShort(item.weekStart.toISOString().slice(0, 10), settings ? settings.handoffWeekday : 1) %></span>
             </div>
           </li>
         <% }) %>

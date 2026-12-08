@@ -36,7 +36,13 @@
           <strong><%= item.employee.name %></strong>
           <span><%= item.employee.sector %> · <%= item.weeks %> semana<%= item.weeks > 1 ? "s" : "" %></span>
         </div>
-        <span class="month-legend-period"><%= weekRangeShort(item.firstWeek) %></span>
+        <span class="month-legend-period">
+          <% if (item.weeks > 1) { %>
+            <%= formatDateBR(item.firstWeek, "dd/MM") %> … <%= formatDateBR(item.lastWeek, "dd/MM") %>
+          <% } else { %>
+            <%= weekRangeShort(item.firstWeek, handoffWeekday) %>
+          <% } %>
+        </span>
       </article>
     <% }) %>
   </section>
@@ -78,7 +84,7 @@
             data-tech="<%= employee ? employee.name : "" %>"
             data-sector="<%= employee ? employee.sector : "" %>"
             data-color="<%= employee ? employee.color : "" %>"
-            data-period="<%= employee ? weekRangeShort(day.weekStart) : "" %>"
+            data-period="<%= employee ? weekRangeShort(day.weekStart, handoffWeekday) : "" %>"
             data-hours="<%= day.hours %>"
             data-schedule="<%= scheduleName %>"
             data-holiday="<%= holiday ? holiday.name + " (" + holiday.type + ")" : "" %>"
@@ -91,7 +97,7 @@
               <span class="cal-holiday-flag" title="<%= holiday.name %>"><span aria-hidden="true">★</span><%= holiday.type %></span>
             <% } %>
             <% if (employee && day.inMonth) { %>
-              <span class="cal-day-tech"><%= employee.shortName %></span>
+              <span class="cal-day-tech"><%= employee.name %></span>
             <% } %>
             <span class="cal-day-hours"><%= day.hours %></span>
             <% if (day.isToday) { %><span class="cal-today-label">Hoje</span><% } %>

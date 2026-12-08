@@ -4,11 +4,11 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="color-scheme" content="light dark" />
-    <meta name="theme-color" content="#0b1f2a" />
+    <meta name="theme-color" content="<%= branding.sidebarColor %>" />
     <meta name="referrer" content="same-origin" />
     <title><%= typeof title !== "undefined" ? title : "Entrar" %> · <%= appName %></title>
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
-    <link rel="stylesheet" href="/css/app.css" />
+    <link rel="stylesheet" href="/css/app.css?v=<%= appVersion %>" />
     <style nonce="<%= cspNonce %>">
       :root {
         --brand: <%= brandingPalette.brand %>;
@@ -18,6 +18,7 @@
         --accent-soft: <%= brandingPalette.accentSoft %>;
         --navy: <%= brandingPalette.sidebar %>;
         --navy-2: <%= brandingPalette.sidebarStrong %>;
+        --sidebar-text: <%= brandingPalette.sidebarText %>;
       }
       [data-theme="dark"] {
         --brand: <%= brandingPalette.brandDark %>;
@@ -26,6 +27,7 @@
         --teal: <%= brandingPalette.accent %>;
         --navy: <%= brandingPalette.sidebar %>;
         --navy-2: <%= brandingPalette.sidebarStrong %>;
+        --sidebar-text: <%= brandingPalette.sidebarText %>;
       }
     </style>
     <script nonce="<%= cspNonce %>">
@@ -103,6 +105,6 @@
         <p class="auth-copyright">© <%= currentYear %> <%= companyName %></p>
       </section>
     </main>
-    <script src="/js/app.js" defer></script>
+    <script src="/js/app.js?v=<%= appVersion %>" defer></script>
   </body>
 </html>

@@ -209,7 +209,7 @@ button {
   flex-direction: column;
   width: var(--sidebar-w);
   padding: 20px 16px;
-  color: #dce9ee;
+  color: var(--sidebar-text, #dce9ee);
   background:
     radial-gradient(
       120% 70% at 0% 0%,
@@ -229,7 +229,7 @@ button {
   align-items: center;
   gap: 12px;
   padding: 6px 8px 22px;
-  color: #ffffff;
+  color: var(--sidebar-text, #ffffff);
 }
 
 .brand-mark {
@@ -282,7 +282,7 @@ button {
   font-size: 11.5px;
   letter-spacing: 0.06em;
   text-transform: uppercase;
-  color: #89a3ae;
+  color: color-mix(in srgb, var(--sidebar-text, #89a3ae) 58%, transparent);
 }
 
 .nav {
@@ -299,7 +299,7 @@ button {
   font-weight: 700;
   letter-spacing: 0.12em;
   text-transform: uppercase;
-  color: #69838f;
+  color: color-mix(in srgb, var(--sidebar-text, #69838f) 48%, transparent);
 }
 
 .nav-link {
@@ -308,7 +308,7 @@ button {
   gap: 11px;
   padding: 10px 12px;
   margin: 2px 0;
-  color: #b9cdd5;
+  color: color-mix(in srgb, var(--sidebar-text, #b9cdd5) 80%, transparent);
   border-radius: 10px;
   font-size: 14px;
   font-weight: 500;
@@ -318,13 +318,13 @@ button {
 }
 
 .nav-link:hover {
-  color: #ffffff;
+  color: var(--sidebar-text, #ffffff);
   background: rgba(255, 255, 255, 0.06);
   text-decoration: none;
 }
 
 .nav-link.is-active {
-  color: #ffffff;
+  color: var(--sidebar-text, #ffffff);
   background: linear-gradient(90deg, rgba(20, 184, 166, 0.22), rgba(20, 184, 166, 0.07));
   box-shadow: inset 3px 0 0 var(--teal);
 }
@@ -353,7 +353,7 @@ button {
   align-items: center;
   gap: 10px;
   padding: 10px 12px;
-  color: #dce9ee;
+  color: var(--sidebar-text, #dce9ee);
   background: linear-gradient(90deg, color-mix(in srgb, var(--teal) 16%, transparent), transparent);
   border-bottom: 1px solid rgba(255, 255, 255, 0.06);
 }
@@ -425,7 +425,7 @@ button {
 .sidebar-user strong {
   display: block;
   font-size: 13px;
-  color: #ffffff;
+  color: var(--sidebar-text, #ffffff);
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
@@ -435,24 +435,24 @@ button {
 .sidebar-user span:not(.avatar) {
   display: block;
   font-size: 11px;
-  color: #7f99a4;
+  color: color-mix(in srgb, var(--sidebar-text, #7f99a4) 54%, transparent);
 }
 
 .version {
   font-size: 10.5px;
-  color: #5f7883;
+  color: color-mix(in srgb, var(--sidebar-text, #5f7883) 42%, transparent);
 }
 
 .sidebar-close {
   display: inline-grid;
   margin-left: auto;
-  color: #b9cdd5;
+  color: color-mix(in srgb, var(--sidebar-text, #b9cdd5) 82%, transparent);
   background: transparent;
   border-color: transparent;
 }
 
 .sidebar-close:hover {
-  color: #ffffff;
+  color: var(--sidebar-text, #ffffff);
   background: rgba(255, 255, 255, 0.08);
   border-color: transparent;
 }
@@ -466,7 +466,7 @@ button {
   width: 26px;
   height: 26px;
   padding: 0;
-  color: #b9cdd5;
+  color: var(--sidebar-text, #b9cdd5);
   background: var(--navy-2);
   border: 1px solid rgba(255, 255, 255, 0.14);
   border-radius: 999px;
@@ -534,7 +534,7 @@ button {
   margin-left: auto;
 }
 
-.menu-toggle {
+.icon-btn.menu-toggle {
   display: none;
 }
 
@@ -1020,6 +1020,13 @@ button {
   font-size: 13px;
   border: 1px solid transparent;
   border-radius: var(--radius);
+}
+
+.content > .alert {
+  position: sticky;
+  top: calc(var(--topbar-h) + 10px);
+  z-index: 25;
+  box-shadow: var(--shadow);
 }
 
 .alert--success {
@@ -2791,6 +2798,10 @@ button {
   border-top: 1px solid var(--border);
 }
 
+.cal-popover-list > div[hidden] {
+  display: none;
+}
+
 .cal-popover-list dt {
   font-size: 10.5px;
   font-weight: 700;
@@ -3733,7 +3744,7 @@ button {
     margin-left: 0;
   }
 
-  .menu-toggle {
+  .icon-btn.menu-toggle {
     display: inline-grid;
   }
 
@@ -4055,7 +4066,10 @@ button {
   .calendar-note,
   .pagination,
   .card-actions,
-  .filter-card {
+  .filter-card,
+  .cal-popover,
+  .settings-tabs,
+  .sidebar-expand {
     display: none !important;
   }
 

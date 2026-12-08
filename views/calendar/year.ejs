@@ -76,7 +76,7 @@
                 data-tech="<%= employee ? employee.name : "" %>"
                 data-sector="<%= employee ? employee.sector : "" %>"
                 data-color="<%= employee ? employee.color : "" %>"
-                data-period="<%= employee ? weekRangeShort(day.weekStart) : "" %>"
+                data-period="<%= employee ? weekRangeShort(day.weekStart, handoffWeekday) : "" %>"
                 data-hours="<%= day.hours %>"
                 data-schedule="<%= scheduleName %>"
                 data-holiday="<%= holiday ? holiday.name + " (" + holiday.type + ")" : "" %>"

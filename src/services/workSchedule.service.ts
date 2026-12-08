@@ -187,7 +187,7 @@ export function formValuesFromBody(body: Record<string, unknown>): ScheduleFormV
     name: text(body.name),
     description: text(body.description),
     isDefault: body.isDefault === "on" || body.isDefault === "true",
-    active: body.active !== "false" && body.active !== "off",
+    active: body.active === "on" || body.active === "true" || body.active === true,
     weekdays,
     holidays,
   };

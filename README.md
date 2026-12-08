@@ -196,7 +196,7 @@ Detalhes e recomendações em [docs/SEGURANCA.md](docs/SEGURANCA.md).
 
 ## Estado da validação
 
-A versão 1.1.0 foi validada com `lint`, `typecheck`, testes unitários (rodízio, calendário,
+A versão 1.1.1 foi validada com `lint`, `typecheck`, testes unitários (rodízio, calendário,
 feriados, escalas e regras de grupo), build e renderização de todas as views. O ambiente usado no
 desenvolvimento não tinha Docker nem PostgreSQL disponíveis; por isso a migração
 `20261209000000_branding_escalas_feriados_ad` deve ser aplicada e conferida no servidor/Coolify

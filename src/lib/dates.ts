@@ -94,9 +94,11 @@ export function weekRangeLabel(
   return `${formatDateBR(startISO)} a ${formatDateBR(endISO)} · até ${handoffTime}`;
 }
 
-export function weekRangeShort(weekStartISO: string): string {
-  const endISO = addDaysISO(weekStartISO, 6);
-  return `${formatDateBR(weekStartISO, "dd/MM")} – ${formatDateBR(endISO, "dd/MM")}`;
+export function weekRangeShort(weekStartISO: string, handoffWeekday = 1): string {
+  const offset = (handoffWeekday + 6) % 7;
+  const startISO = addDaysISO(weekStartISO, offset);
+  const endISO = addDaysISO(startISO, 7);
+  return `${formatDateBR(startISO, "dd/MM")} – ${formatDateBR(endISO, "dd/MM")}`;
 }
 
 export interface MonthCell {

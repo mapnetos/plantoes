@@ -118,7 +118,7 @@
               </span>
               <div class="week-item-main">
                 <strong><%= item.assignment.employee.name %></strong>
-                <span><%= weekRangeShort(item.weekStartISO) %> · até <%= handoffTime %></span>
+                <span><%= weekRangeShort(item.weekStartISO, handoffWeekday) %> · até <%= handoffTime %></span>
               </div>
               <span class="badge <%= item.assignment.source === "MANUAL" ? "badge-warning" : "badge-soft" %>">
                 <%= item.assignment.source === "MANUAL" ? "Manual" : "Rodízio" %>

@@ -110,7 +110,7 @@
                   </div>
                 </td>
                 <td data-label="Período">
-                  <span class="period-cell"><%= weekRangeShort(row.weekStart) %> · até <%= handoffTime %></span>
+                  <span class="period-cell"><%= weekRangeShort(row.weekStart, handoffWeekday) %> · até <%= handoffTime %></span>
                 </td>
                 <td data-label="Técnico">
                   <% if (row.employee) { %>
