@@ -1,0 +1,173 @@
+<div class="page-heading">
+  <div>
+    <p class="eyebrow">Administração</p>
+    <h2>Configurações da escala</h2>
+    <p class="page-subtitle">Defina a âncora do rodízio e as regras de negócio.</p>
+  </div>
+</div>
+
+<% if (formError) { %>
+  <div class="alert alert--error" role="alert">
+    <span class="alert-icon" aria-hidden="true">
+      <svg viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="9" stroke="currentColor" stroke-width="1.8"/><path d="M12 7v6m0 4h.01" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+    </span>
+    <span class="alert-text"><%= formError %></span>
+  </div>
+<% } %>
+
+<% if (!validation.ok) { %>
+  <div class="alert alert--warning" role="alert">
+    <span class="alert-icon" aria-hidden="true">
+      <svg viewBox="0 0 24 24" fill="none"><path d="M12 3 2.5 20h19L12 3Z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="M12 9v5m0 3h.01" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+    </span>
+    <span class="alert-text"><%= validation.errors.join(" ") %></span>
+  </div>
+<% } %>
+
+<% if (activeEmployees.length === 0) { %>
+  <div class="alert alert--warning" role="alert">
+    <span class="alert-text">Cadastre e ative pelo menos um técnico antes de definir a âncora do rodízio.</span>
+    <a class="btn btn-sm btn-light" href="/funcionarios/novo">Cadastrar técnico</a>
+  </div>
+<% } %>
+
+<form method="post" action="/configuracoes" class="form-layout">
+  <input type="hidden" name="_csrf" value="<%= csrfToken %>" />
+
+  <div class="form-main">
+    <section class="card form-card">
+      <div class="card-head">
+        <div>
+          <h3>Identidade</h3>
+          <p>Nome exibido no menu e no calendário.</p>
+        </div>
+      </div>
+
+      <div class="field">
+        <label for="companyName">Nome da empresa <span class="req">*</span></label>
+        <input id="companyName" name="companyName" type="text" maxlength="120" required value="<%= values.companyName %>" aria-invalid="<%= fieldErrors.companyName ? 'true' : 'false' %>" />
+        <% if (fieldErrors.companyName) { %><p class="field-error"><%= fieldErrors.companyName %></p><% } %>
+      </div>
+    </section>
+
+    <section class="card form-card">
+      <div class="card-head">
+        <div>
+          <h3>Âncora do rodízio</h3>
+          <p>A âncora é a referência para calcular todas as semanas.</p>
+        </div>
+      </div>
+
+      <div class="form-grid">
+        <div class="field">
+          <label for="anchorDate">Segunda-feira de início <span class="req">*</span></label>
+          <input id="anchorDate" name="anchorDate" type="date" required value="<%= values.anchorDate %>" aria-invalid="<%= fieldErrors.anchorDate ? 'true' : 'false' %>" />
+          <p class="field-hint">Precisa ser uma segunda-feira. Ex.: 30/11/2026.</p>
+          <% if (fieldErrors.anchorDate) { %><p class="field-error"><%= fieldErrors.anchorDate %></p><% } %>
+        </div>
+
+        <div class="field">
+          <label for="anchorEmployeeId">Técnico que iniciou nesta data <span class="req">*</span></label>
+          <select id="anchorEmployeeId" name="anchorEmployeeId" required class="select" aria-invalid="<%= fieldErrors.anchorEmployeeId ? 'true' : 'false' %>">
+            <option value="">Selecione…</option>
+            <% activeEmployees.forEach(function(employee) { %>
+              <option value="<%= employee.id %>" <%= values.anchorEmployeeId === employee.id ? "selected" : "" %>><%= employee.name %> · <%= employee.sector %></option>
+            <% }) %>
+          </select>
+          <% if (fieldErrors.anchorEmployeeId) { %><p class="field-error"><%= fieldErrors.anchorEmployeeId %></p><% } %>
+        </div>
+
+        <div class="field">
+          <label for="handoffTime">Horário da passagem (domingo) <span class="req">*</span></label>
+          <input id="handoffTime" name="handoffTime" type="time" required value="<%= values.handoffTime %>" aria-invalid="<%= fieldErrors.handoffTime ? 'true' : 'false' %>" />
+          <p class="field-hint">A semana vai de segunda até domingo neste horário.</p>
+          <% if (fieldErrors.handoffTime) { %><p class="field-error"><%= fieldErrors.handoffTime %></p><% } %>
+        </div>
+
+        <div class="field field--check">
+          <label class="check-row">
+            <input type="checkbox" name="avoidSameSector" <%= values.avoidSameSector ? "checked" : "" %> />
+            <span>
+              <strong>Impedir semanas consecutivas do mesmo setor</strong>
+              <small>Técnicos do mesmo setor precisam se alternar.</small>
+            </span>
+          </label>
+        </div>
+      </div>
+    </section>
+
+    <section class="card form-card">
+      <div class="card-head">
+        <div>
+          <h3>Ordem do rodízio</h3>
+          <p>A sequência é aplicada semana a semana, voltando ao primeiro ao final do ciclo.</p>
+        </div>
+        <% if (currentUser.role !== "VIEWER") { %>
+          <a class="link-arrow" href="/funcionarios">Reordenar</a>
+        <% } %>
+      </div>
+
+      <% if (employees.length === 0) { %>
+        <div class="empty-inline">Nenhum técnico cadastrado.</div>
+      <% } else { %>
+        <ol class="rotation-list rotation-list--bordered">
+          <% employees.forEach(function(employee, index) { %>
+            <li>
+              <span class="rotation-index"><%= index + 1 %></span>
+              <span class="color-dot" style="background: <%= employee.color %>;" aria-hidden="true"></span>
+              <div>
+                <strong><%= employee.name %><%= employee.active ? "" : " (inativo)" %></strong>
+                <span><%= employee.sector %></span>
+              </div>
+              <% if (settings && settings.anchorEmployeeId === employee.id) { %>
+                <span class="badge badge-soft">Âncora</span>
+              <% } %>
+            </li>
+          <% }) %>
+        </ol>
+      <% } %>
+    </section>
+
+    <div class="form-actions form-actions--horizontal">
+      <button class="btn btn-primary" type="submit" data-submit-button <%= activeEmployees.length === 0 ? "disabled" : "" %>>
+        Salvar configurações
+      </button>
+      <span class="muted">As semanas futuras automáticas serão recalculadas ao salvar.</span>
+    </div>
+  </div>
+
+  <aside class="form-side">
+    <div class="info-panel info-panel--vertical">
+      <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M7 3v3m10-3v3M4 9h16M5 5h14a1 1 0 0 1 1 1v13a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1Z" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg>
+      <div>
+        <strong>Como o rodízio funciona</strong>
+        <p>
+          A partir da data âncora, cada semana recebe o próximo técnico da lista.
+          Ao chegar ao fim, o ciclo recomeça. A passagem acontece no domingo.
+        </p>
+      </div>
+    </div>
+
+    <div class="info-panel info-panel--vertical">
+      <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M12 3 4 7v5c0 5 3.4 9.3 8 10 4.6-.7 8-5 8-10V7l-8-4Z" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/><path d="M9 12l2 2 4-4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      <div>
+        <strong>Histórico preservado</strong>
+        <p>
+          Alterar a configuração recalcula apenas as semanas automáticas futuras.
+          Semanas passadas e ajustes manuais permanecem como estão.
+        </p>
+      </div>
+    </div>
+
+    <div class="info-panel info-panel--vertical">
+      <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="12" cy="12" r="9" stroke="currentColor" stroke-width="1.7"/><path d="M12 11v5m0-8h.01" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+      <div>
+        <strong>Exemplo</strong>
+        <p>
+          Se François começou em 30/11/2026 e a ordem é François → Técnico 2 → Diniz → Rodger,
+          a semana de 07/12/2026 fica com Técnico 2.
+        </p>
+      </div>
+    </div>
+  </aside>
+</form>

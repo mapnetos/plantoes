@@ -1,0 +1,27 @@
+<section class="error-page">
+  <div class="error-code"><%= status %></div>
+  <h2><%= status === 404 ? "Página não encontrada" : status === 403 ? "Acesso não autorizado" : "Algo não saiu como esperado" %></h2>
+  <p><%= message %></p>
+
+  <div class="error-actions">
+    <% if (currentUser) { %>
+      <a class="btn btn-primary" href="/dashboard">Voltar ao painel</a>
+      <a class="btn btn-light" href="/calendario">Abrir calendário</a>
+    <% } else { %>
+      <a class="btn btn-primary" href="/login">Ir para o login</a>
+    <% } %>
+  </div>
+
+  <% if (status === 403) { %>
+    <p class="muted">Se o problema persistir, solicite ao administrador a revisão do seu perfil de acesso.</p>
+  <% } %>
+
+  <% if (typeof stack !== "undefined" && stack) { %>
+    <details class="stack-trace">
+      <summary>Detalhes técnicos</summary>
+      <pre><%= stack %></pre>
+    </details>
+  <% } %>
+
+  <p class="error-ref">Código: <span class="mono"><%= code %></span></p>
+</section>

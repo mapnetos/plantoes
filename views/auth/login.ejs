@@ -1,0 +1,65 @@
+<div class="auth-form-head">
+  <p class="eyebrow">Bem-vindo</p>
+  <h2>Entrar na sua conta</h2>
+  <p>Use o e-mail corporativo cadastrado pelo administrador.</p>
+</div>
+
+<% if (error) { %>
+  <div class="alert alert--error" role="alert">
+    <span class="alert-icon" aria-hidden="true">
+      <svg viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="9" stroke="currentColor" stroke-width="1.8"/><path d="M12 7v6m0 4h.01" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+    </span>
+    <span class="alert-text"><%= error %></span>
+  </div>
+<% } %>
+
+<form method="post" action="/login" class="form auth-form" data-login-form>
+  <input type="hidden" name="_csrf" value="<%= csrfToken %>" />
+
+  <div class="field">
+    <label for="email">E-mail</label>
+    <input
+      id="email"
+      name="email"
+      type="email"
+      inputmode="email"
+      autocomplete="username"
+      spellcheck="false"
+      required
+      autofocus
+      value="<%= values.email || '' %>"
+      aria-invalid="<%= fieldErrors.email ? 'true' : 'false' %>"
+    />
+    <% if (fieldErrors.email) { %><p class="field-error"><%= fieldErrors.email %></p><% } %>
+  </div>
+
+  <div class="field">
+    <label for="password">Senha</label>
+    <div class="password-field">
+      <input
+        id="password"
+        name="password"
+        type="password"
+        autocomplete="current-password"
+        required
+        aria-invalid="<%= fieldErrors.password ? 'true' : 'false' %>"
+      />
+      <button class="password-toggle" type="button" data-toggle-password="password">Mostrar</button>
+    </div>
+    <% if (fieldErrors.password) { %><p class="field-error"><%= fieldErrors.password %></p><% } %>
+  </div>
+
+  <button class="btn btn-primary btn-block btn-lg" type="submit" data-submit-button>
+    Entrar
+    <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M5 12h14m0 0-5-5m5 5-5 5" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/></svg>
+  </button>
+</form>
+
+<div class="auth-hint">
+  <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><rect x="5" y="10" width="14" height="10" rx="2" stroke="currentColor" stroke-width="1.7"/><path d="M8 10V7a4 4 0 0 1 8 0v3" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg>
+  <p>Esqueceu a senha? Solicite ao administrador a redefinição do acesso.</p>
+</div>
+
+<p class="auth-security-note">
+  Sessão protegida, limite de tentativas e registro de acessos.
+</p>

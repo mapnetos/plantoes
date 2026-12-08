@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="pt-BR" data-theme="light">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="color-scheme" content="light dark" />
+    <meta name="theme-color" content="#0b1f2a" />
+    <meta name="referrer" content="no-referrer" />
+    <title><%= typeof title !== "undefined" ? title : "Entrar" %> · <%= appName %></title>
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="stylesheet" href="/css/app.css" />
+    <script nonce="<%= cspNonce %>">
+      (function () {
+        try {
+          var saved = localStorage.getItem("plantoes-theme");
+          if (saved === "dark" || saved === "light") {
+            document.documentElement.dataset.theme = saved;
+          }
+        } catch (error) {}
+      })();
+    </script>
+  </head>
+  <body class="auth-body">
+    <main class="auth-shell">
+      <section class="auth-brand" aria-label="Sobre o sistema">
+        <div class="auth-brand-inner">
+          <div class="brand brand--auth">
+            <span class="brand-mark" aria-hidden="true">
+              <svg viewBox="0 0 48 48" fill="none" role="img">
+                <path d="M24 4 41 10v12c0 10.6-7.1 18.8-17 22C14.1 40.8 7 32.6 7 22V10L24 4Z" fill="currentColor" opacity=".16"/>
+                <path d="M24 7.2 38 12.2v9.9c0 8.8-5.7 15.7-14 18.7-8.3-3-14-9.9-14-18.7v-9.9L24 7.2Z" stroke="currentColor" stroke-width="2"/>
+                <path d="M16 20h16M16 27h10" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+                <circle cx="32" cy="29" r="5" fill="currentColor"/>
+              </svg>
+            </span>
+            <div>
+              <strong><%= companyName %></strong>
+              <span><%= appName %></span>
+            </div>
+          </div>
+
+          <div class="auth-copy">
+            <p class="eyebrow">Gestão de plantões</p>
+            <h1>A escala certa, no dia certo.</h1>
+            <p>
+              Substitua a planilha por um calendário claro: rodízio semanal automático,
+              cores por técnico e histórico ano a ano.
+            </p>
+          </div>
+
+          <ul class="auth-features">
+            <li>
+              <span class="feature-icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none"><path d="M7 3v3m10-3v3M4 9h16M5 5h14a1 1 0 0 1 1 1v13a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1Z" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg>
+              </span>
+              Calendário mensal e anual
+            </li>
+            <li>
+              <span class="feature-icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none"><path d="M4 12a8 8 0 1 1 2.3 5.7M4 12V7m0 5h5" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>
+              </span>
+              Rodízio com regra de setores
+            </li>
+            <li>
+              <span class="feature-icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none"><path d="M12 3 5 6v5c0 4.4 2.9 8.1 7 9.5 4.1-1.4 7-5.1 7-9.5V6l-7-3Z" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/></svg>
+              </span>
+              Acesso autenticado e auditável
+            </li>
+          </ul>
+
+          <p class="auth-footnote">Acesso restrito à equipe autorizada.</p>
+        </div>
+      </section>
+
+      <section class="auth-panel">
+        <div class="auth-panel-inner">
+          <%- body %>
+        </div>
+        <p class="auth-copyright">© <%= currentYear %> <%= companyName %></p>
+      </section>
+    </main>
+    <script src="/js/app.js" defer></script>
+  </body>
+</html>

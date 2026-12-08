@@ -1,0 +1,93 @@
+<div class="page-heading">
+  <div>
+    <p class="eyebrow">Calendário mensal</p>
+    <h2><%= monthLabel(month - 1) %> de <%= year %></h2>
+    <p class="page-subtitle">Cada cor representa o técnico responsável pela semana.</p>
+  </div>
+  <div class="page-actions">
+    <div class="segmented" role="group" aria-label="Navegação do mês">
+      <a class="segmented-btn" href="/calendario?year=<%= previous.year %>&month=<%= previous.month %>" aria-label="Mês anterior">
+        <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="m15 6-6 6 6 6" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      </a>
+      <% if (!isCurrentMonth) { %>
+        <a class="segmented-btn segmented-btn--text" href="/calendario">Hoje</a>
+      <% } %>
+      <a class="segmented-btn" href="/calendario?year=<%= next.year %>&month=<%= next.month %>" aria-label="Próximo mês">
+        <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="m9 6 6 6-6 6" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      </a>
+    </div>
+    <a class="btn btn-light" href="/calendario/ano?year=<%= year %>">
+      <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M4 5h6v6H4V5Zm10 0h6v6h-6V5ZM4 14h6v6H4v-6Zm10 0h6v6h-6v-6Z" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/></svg>
+      Ver ano
+    </a>
+    <button class="btn btn-light" type="button" data-print>
+      <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M7 9V4h10v5M7 17H5a1 1 0 0 1-1-1v-5a1 1 0 0 1 1-1h14a1 1 0 0 1 1 1v5a1 1 0 0 1-1 1h-2M7 14h10v6H7v-6Z" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/></svg>
+      Imprimir
+    </button>
+  </div>
+</div>
+
+<% if (summary.length > 0) { %>
+  <section class="month-legend" aria-label="Técnicos no mês">
+    <% summary.forEach(function(item) { %>
+      <article class="month-legend-item" style="--tech: <%= item.employee.color %>;">
+        <span class="color-dot color-dot--lg" style="background: <%= item.employee.color %>;" aria-hidden="true"></span>
+        <div>
+          <strong><%= item.employee.name %></strong>
+          <span><%= item.employee.sector %> · <%= item.weeks %> semana<%= item.weeks > 1 ? "s" : "" %></span>
+        </div>
+        <span class="month-legend-period"><%= weekRangeShort(item.firstWeek) %></span>
+      </article>
+    <% }) %>
+  </section>
+<% } %>
+
+<section class="card calendar-card">
+  <div class="calendar-toolbar">
+    <div>
+      <strong><%= monthLabel(month - 1) %> <%= year %></strong>
+      <span>Semana de segunda a domingo · passagem às <%= handoffTime %></span>
+    </div>
+    <div class="calendar-key">
+      <span class="key-item"><span class="key-swatch key-swatch--today"></span>Hoje</span>
+      <span class="key-item"><span class="key-swatch key-swatch--out"></span>Fora do mês</span>
+    </div>
+  </div>
+
+  <div class="calendar" role="grid" aria-label="Calendário de plantões de <%= monthLabel(month - 1) %> de <%= year %>">
+    <div class="cal-head" role="row">
+      <% ["Segunda", "Terça", "Quarta", "Quinta", "Sexta", "Sábado", "Domingo"].forEach(function(label) { %>
+        <div class="cal-head-cell" role="columnheader"><span class="cal-head-full"><%= label %></span><span class="cal-head-short"><%= label.slice(0, 3) %></span></div>
+      <% }) %>
+    </div>
+
+    <% weeks.forEach(function(week) { %>
+      <% const employee = weekEmployees[week.weekStart]; %>
+      <div class="cal-week" role="row">
+        <% week.days.forEach(function(day, dayIndex) { %>
+          <div
+            class="cal-day <%= day.inMonth ? "is-in" : "is-out" %> <%= day.isToday ? "is-today" : "" %> <%= day.isWeekend ? "is-weekend" : "" %> <%= dayIndex === 0 ? "is-week-start" : "" %>"
+            role="gridcell"
+            <% if (employee) { %>style="--tech: <%= employee.color %>; --tech-soft: <%= employee.color %>1a; --tech-line: <%= employee.color %>;"<% } %>
+            title="<%= employee ? employee.name + " · " + employee.sector + " — semana de " + formatDateBR(week.weekStart) : "Sem plantão definido" %>"
+            aria-label="<%= day.day %> de <%= monthLabel(month - 1) %>: <%= employee ? employee.name : "sem plantão definido" %>"
+          >
+            <span class="cal-day-number"><%= day.day %></span>
+            <% if (employee && day.inMonth) { %>
+              <span class="cal-day-tech"><%= employee.shortName %></span>
+            <% } %>
+            <% if (day.isToday) { %><span class="cal-today-label">Hoje</span><% } %>
+          </div>
+        <% }) %>
+      </div>
+    <% }) %>
+  </div>
+
+  <div class="calendar-note">
+    <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="12" cy="12" r="9" stroke="currentColor" stroke-width="1.7"/><path d="M12 11v5m0-8h.01" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+    <p>
+      A semana de plantão começa na segunda-feira e termina no domingo às <strong><%= handoffTime %></strong>.
+      A cor de cada dia indica o técnico responsável por aquela semana.
+    </p>
+  </div>
+</section>

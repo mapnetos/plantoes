@@ -1,0 +1,113 @@
+<div class="page-heading">
+  <div>
+    <p class="eyebrow">Administração</p>
+    <h2>Auditoria</h2>
+    <p class="page-subtitle">Trilha de acessos e alterações sensíveis do sistema.</p>
+  </div>
+</div>
+
+<section class="card filter-card">
+  <form method="get" action="/auditoria" class="filter-form">
+    <div class="field">
+      <label for="search">Buscar</label>
+      <input id="search" name="search" type="search" value="<%= filters.search %>" placeholder="E-mail, ação ou entidade" />
+    </div>
+    <div class="field">
+      <label for="action">Ação</label>
+      <select id="action" name="action" class="select">
+        <option value="">Todas</option>
+        <% actions.forEach(function(action) { %>
+          <option value="<%= action %>" <%= filters.action === action ? "selected" : "" %>><%= action %></option>
+        <% }) %>
+      </select>
+    </div>
+    <input type="hidden" name="pageSize" value="<%= filters.pageSize %>" />
+    <div class="filter-actions">
+      <button class="btn btn-dark" type="submit">Filtrar</button>
+      <a class="btn btn-light" href="/auditoria">Limpar</a>
+    </div>
+  </form>
+</section>
+
+<section class="card">
+  <div class="card-head">
+    <div>
+      <h3>Registros</h3>
+      <p><%= total %> registro<%= total === 1 ? "" : "s" %> encontrado<%= total === 1 ? "" : "s" %>.</p>
+    </div>
+    <span class="badge badge-soft">Página <%= page %> de <%= totalPages %></span>
+  </div>
+
+  <% if (logs.length === 0) { %>
+    <div class="empty-state">
+      <div class="empty-icon" aria-hidden="true">
+        <svg viewBox="0 0 24 24" fill="none"><path d="M9 4h6m-7 3h8M6 4h12a1 1 0 0 1 1 1v15l-3.5-2L12 20l-3.5-2L5 20V5a1 1 0 0 1 1-1Z" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/></svg>
+      </div>
+      <h3>Nenhum registro encontrado</h3>
+      <p>Ajuste os filtros para ampliar a busca.</p>
+    </div>
+  <% } else { %>
+    <div class="table-wrap">
+      <table class="table table--audit">
+        <thead>
+          <tr>
+            <th>Data/hora</th>
+            <th>Usuário</th>
+            <th>Ação</th>
+            <th>Entidade</th>
+            <th>IP</th>
+            <th>Detalhes</th>
+          </tr>
+        </thead>
+        <tbody>
+          <% logs.forEach(function(log) { %>
+            <tr>
+              <td data-label="Data/hora"><time datetime="<%= log.createdAt.toISOString() %>"><%= formatDateTimeBR(log.createdAt) %></time></td>
+              <td data-label="Usuário">
+                <span><%= log.userEmail || "sistema" %></span>
+              </td>
+              <td data-label="Ação"><span class="badge badge-soft"><%= log.action %></span></td>
+              <td data-label="Entidade">
+                <span class="muted"><%= log.entity || "—" %><%= log.entityId ? " · " + log.entityId.slice(0, 10) : "" %></span>
+              </td>
+              <td data-label="IP"><span class="mono muted"><%= log.ip || "—" %></span></td>
+              <td data-label="Detalhes">
+                <% if (log.details) { %>
+                  <details class="details-inline">
+                    <summary>Ver</summary>
+                    <pre><%= JSON.stringify(log.details, null, 2) %></pre>
+                  </details>
+                <% } else { %>
+                  <span class="muted">—</span>
+                <% } %>
+              </td>
+            </tr>
+          <% }) %>
+        </tbody>
+      </table>
+    </div>
+
+    <% if (totalPages > 1) { %>
+      <nav class="pagination" aria-label="Paginação da auditoria">
+        <% if (page > 1) { %>
+          <a class="btn btn-sm btn-light" href="/auditoria?page=<%= page - 1 %>&pageSize=<%= pageSize %><%= filters.action ? '&action=' + encodeURIComponent(filters.action) : '' %><%= filters.search ? '&search=' + encodeURIComponent(filters.search) : '' %>">Anterior</a>
+        <% } %>
+        <span class="pagination-info">Página <%= page %> de <%= totalPages %></span>
+        <% if (page < totalPages) { %>
+          <a class="btn btn-sm btn-light" href="/auditoria?page=<%= page + 1 %>&pageSize=<%= pageSize %><%= filters.action ? '&action=' + encodeURIComponent(filters.action) : '' %><%= filters.search ? '&search=' + encodeURIComponent(filters.search) : '' %>">Próxima</a>
+        <% } %>
+      </nav>
+    <% } %>
+  <% } %>
+</section>
+
+<section class="info-panel">
+  <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M12 3 4 7v5c0 5 3.4 9.3 8 10 4.6-.7 8-5 8-10V7l-8-4Z" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/><path d="M9 12l2 2 4-4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+  <div>
+    <strong>Retenção e privacidade</strong>
+    <p>
+      A auditoria registra metadados de acesso (IP, navegador e ação), sem senhas.
+      Defina uma política de retenção conforme as normas da empresa e a LGPD.
+    </p>
+  </div>
+</section>

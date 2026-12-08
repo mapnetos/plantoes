@@ -1,0 +1,208 @@
+<div class="page-heading">
+  <div>
+    <p class="eyebrow">Planejamento</p>
+    <h2>Escala de <%= year %></h2>
+    <p class="page-subtitle">Ajuste semanas específicas sem alterar o restante do rodízio.</p>
+  </div>
+  <div class="page-actions">
+    <form method="get" action="/plantao" class="inline-form">
+      <label class="sr-only" for="year">Ano</label>
+      <select id="year" name="year" class="select" data-auto-submit>
+        <% yearOptions.forEach(function(option) { %>
+          <option value="<%= option %>" <%= option === year ? "selected" : "" %>><%= option %></option>
+        <% }) %>
+      </select>
+      <button class="btn btn-light" type="submit">Ver</button>
+    </form>
+    <button class="btn btn-light" type="button" data-print>
+      <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M7 9V4h10v5M7 17H5a1 1 0 0 1-1-1v-5a1 1 0 0 1 1-1h14a1 1 0 0 1 1 1v5a1 1 0 0 1-1 1h-2M7 14h10v6H7v-6Z" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/></svg>
+      Imprimir
+    </button>
+  </div>
+</div>
+
+<div class="stat-grid">
+  <article class="stat-card">
+    <span class="stat-icon stat-icon--teal" aria-hidden="true">
+      <svg viewBox="0 0 24 24" fill="none"><path d="M7 3v3m10-3v3M4 9h16M5 5h14a1 1 0 0 1 1 1v13a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1Z" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg>
+    </span>
+    <div><strong><%= totalWeeks %></strong><span>Semanas no ano</span></div>
+  </article>
+  <article class="stat-card">
+    <span class="stat-icon stat-icon--blue" aria-hidden="true">
+      <svg viewBox="0 0 24 24" fill="none"><path d="M4 12a8 8 0 1 1 2.3 5.7M4 12V7m0 5h5" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    </span>
+    <div><strong><%= automationCount %></strong><span>Pelo rodízio</span></div>
+  </article>
+  <article class="stat-card">
+    <span class="stat-icon stat-icon--amber" aria-hidden="true">
+      <svg viewBox="0 0 24 24" fill="none"><path d="m4 20 4.5-1 10-10a2.1 2.1 0 0 0-3-3l-10 10L4 20Z" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/></svg>
+    </span>
+    <div><strong><%= manualCount %></strong><span>Ajustes manuais</span></div>
+  </article>
+  <article class="stat-card">
+    <span class="stat-icon stat-icon--violet" aria-hidden="true">
+      <svg viewBox="0 0 24 24" fill="none"><path d="M16 20v-1.5c0-2.5-2-4.5-4.5-4.5h-3C6 14 4 16 4 18.5V20M10 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8Z" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg>
+    </span>
+    <div><strong><%= employees.filter(function(employee) { return employee.active; }).length %></strong><span>Técnicos ativos</span></div>
+  </article>
+</div>
+
+<% if (!validation.ok) { %>
+  <div class="alert alert--warning" role="alert">
+    <span class="alert-icon" aria-hidden="true">
+      <svg viewBox="0 0 24 24" fill="none"><path d="M12 3 2.5 20h19L12 3Z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="M12 9v5m0 3h.01" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+    </span>
+    <span class="alert-text"><%= validation.errors.join(" ") %></span>
+  </div>
+<% } %>
+
+<div class="schedule-grid">
+  <section class="card">
+    <div class="card-head">
+      <div>
+        <h3>Semanas de <%= year %></h3>
+        <p>Altere o técnico de uma semana ou restaure o rodízio automático.</p>
+      </div>
+      <div class="card-actions">
+        <% if (currentUser.role !== "VIEWER") { %>
+          <form method="post" action="/plantao/ano/<%= year %>/limpar-ajustes" data-confirm="Remover todos os ajustes manuais de <%= year %>? O rodízio automático será restaurado.">
+            <input type="hidden" name="_csrf" value="<%= csrfToken %>" />
+            <button class="btn btn-sm btn-light" type="submit">Limpar ajustes</button>
+          </form>
+        <% } %>
+        <% if (currentUser.role === "ADMIN") { %>
+          <form method="post" action="/plantao/ano/<%= year %>/recalcular" data-confirm="Recalcular TODO o ano de <%= year %> pelo rodízio? Os ajustes manuais deste ano serão perdidos.">
+            <input type="hidden" name="_csrf" value="<%= csrfToken %>" />
+            <button class="btn btn-sm btn-danger-ghost" type="submit">Recalcular ano</button>
+          </form>
+        <% } %>
+      </div>
+    </div>
+
+    <% if (rows.length === 0) { %>
+      <div class="empty-state">
+        <div class="empty-icon" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none"><path d="M7 3v3m10-3v3M4 9h16M5 5h14a1 1 0 0 1 1 1v13a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1Z" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>
+        </div>
+        <h3>Nenhuma semana encontrada</h3>
+        <p>Verifique a configuração da escala.</p>
+      </div>
+    <% } else { %>
+      <div class="table-wrap">
+        <table class="table table--schedule">
+          <thead>
+            <tr>
+              <th class="th-week">Semana</th>
+              <th>Período</th>
+              <th>Técnico</th>
+              <th>Origem</th>
+              <th class="th-adjust">Ajustar</th>
+            </tr>
+          </thead>
+          <tbody>
+            <% rows.forEach(function(row) { %>
+              <tr class="<%= row.isCurrentWeek ? "row-current" : "" %>">
+                <td data-label="Semana">
+                  <div class="week-cell">
+                    <strong>Sem. <%= row.weekNumber %></strong>
+                    <% if (row.isCurrentWeek) { %><span class="badge badge-success">Atual</span><% } %>
+                  </div>
+                </td>
+                <td data-label="Período">
+                  <span class="period-cell"><%= weekRangeShort(row.weekStart) %> · até <%= handoffTime %></span>
+                </td>
+                <td data-label="Técnico">
+                  <% if (row.employee) { %>
+                    <div class="person-cell person-cell--sm">
+                      <span class="color-dot" style="background: <%= row.employee.color %>;" aria-hidden="true"></span>
+                      <div>
+                        <strong><%= row.employee.name %></strong>
+                        <span><%= row.employee.sector %><%= row.employee.active ? "" : " · inativo" %></span>
+                      </div>
+                    </div>
+                  <% } else { %>
+                    <span class="muted">Não definido</span>
+                  <% } %>
+                </td>
+                <td data-label="Origem">
+                  <span class="badge <%= row.assignment && row.assignment.source === "MANUAL" ? "badge-warning" : "badge-soft" %>">
+                    <%= row.assignment && row.assignment.source === "MANUAL" ? "Manual" : "Rodízio" %>
+                  </span>
+                  <% if (row.assignment && row.assignment.notes) { %>
+                    <span class="row-note" title="<%= row.assignment.notes %>"><%= row.assignment.notes %></span>
+                  <% } %>
+                </td>
+                <td class="td-adjust" data-label="Ajustar">
+                  <% if (currentUser.role !== "VIEWER") { %>
+                    <form method="post" action="/plantao/<%= row.weekStart %>/ajustar" class="assign-form">
+                      <input type="hidden" name="_csrf" value="<%= csrfToken %>" />
+                      <input type="hidden" name="year" value="<%= year %>" />
+                      <select name="employeeId" class="select select--sm" aria-label="Técnico da semana de <%= formatDateBR(row.weekStart) %>">
+                        <% if (row.employee && !row.employee.active) { %>
+                          <option value="<%= row.employee.id %>" selected><%= row.employee.name %> (inativo)</option>
+                        <% } %>
+                        <% employees.filter(function(employee) { return employee.active; }).forEach(function(employee) { %>
+                          <option value="<%= employee.id %>" <%= row.employee && row.employee.id === employee.id ? "selected" : "" %>><%= employee.name %></option>
+                        <% }) %>
+                      </select>
+                      <input type="text" name="notes" class="input input--sm" maxlength="300" placeholder="Observação" value="<%= row.assignment && row.assignment.notes ? row.assignment.notes : "" %>" aria-label="Observação da semana" />
+                      <button class="btn btn-sm btn-dark" type="submit">Salvar</button>
+                    </form>
+                    <% if (row.assignment && row.assignment.source === "MANUAL") { %>
+                      <form method="post" action="/plantao/<%= row.weekStart %>/restaurar" data-confirm="Restaurar o rodízio automático nesta semana?">
+                        <input type="hidden" name="_csrf" value="<%= csrfToken %>" />
+                        <input type="hidden" name="year" value="<%= year %>" />
+                        <button class="btn btn-sm btn-ghost btn-ghost-danger" type="submit">Restaurar</button>
+                      </form>
+                    <% } %>
+                  <% } else { %>
+                    <span class="muted">Somente leitura</span>
+                  <% } %>
+                </td>
+              </tr>
+            <% }) %>
+          </tbody>
+        </table>
+      </div>
+    <% } %>
+  </section>
+
+  <aside class="schedule-side">
+    <section class="card">
+      <div class="card-head">
+        <div>
+          <h3>Distribuição</h3>
+          <p>Semanas por técnico em <%= year %>.</p>
+        </div>
+      </div>
+      <% if (counts.length === 0) { %>
+        <p class="muted">Sem técnicos cadastrados.</p>
+      <% } else { %>
+        <ul class="count-list">
+          <% counts.forEach(function(item) { %>
+            <li style="--tech: <%= item.employee.color %>;">
+              <span class="color-dot" style="background: <%= item.employee.color %>;" aria-hidden="true"></span>
+              <div>
+                <strong><%= item.employee.name %></strong>
+                <span><%= item.employee.sector %></span>
+              </div>
+              <span class="count-value"><%= item.weeks %></span>
+            </li>
+          <% }) %>
+        </ul>
+      <% } %>
+    </section>
+
+    <section class="info-panel info-panel--vertical">
+      <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="12" cy="12" r="9" stroke="currentColor" stroke-width="1.7"/><path d="M12 11v5m0-8h.01" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+      <div>
+        <strong>Sobre os ajustes</strong>
+        <p>
+          Um ajuste manual vale apenas para a semana escolhida. A troca de plantão ocorre
+          aos domingos às <%= handoffTime %> e a regra de setores continua sendo validada.
+        </p>
+      </div>
+    </section>
+  </aside>
+</div>

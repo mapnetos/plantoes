@@ -1,0 +1,82 @@
+<div class="page-heading">
+  <div>
+    <p class="eyebrow">Calendário anual</p>
+    <h2>Escala de <%= year %></h2>
+    <p class="page-subtitle">Visão consolidada dos 12 meses, com a cor de cada técnico.</p>
+  </div>
+  <div class="page-actions">
+    <div class="segmented" role="group" aria-label="Navegação do ano">
+      <a class="segmented-btn" href="/calendario/ano?year=<%= previousYear %>" aria-label="Ano anterior">
+        <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="m15 6-6 6 6 6" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      </a>
+      <% if (!isCurrentYear) { %>
+        <a class="segmented-btn segmented-btn--text" href="/calendario/ano">Hoje</a>
+      <% } %>
+      <a class="segmented-btn" href="/calendario/ano?year=<%= nextYear %>" aria-label="Próximo ano">
+        <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="m9 6 6 6-6 6" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      </a>
+    </div>
+    <a class="btn btn-light" href="/calendario?year=<%= year %>">
+      <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M7 3v3m10-3v3M4 9h16M5 5h14a1 1 0 0 1 1 1v13a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1Z" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg>
+      Ver mês
+    </a>
+    <button class="btn btn-light" type="button" data-print>
+      <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M7 9V4h10v5M7 17H5a1 1 0 0 1-1-1v-5a1 1 0 0 1 1-1h14a1 1 0 0 1 1 1v5a1 1 0 0 1-1 1h-2M7 14h10v6H7v-6Z" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/></svg>
+      Imprimir
+    </button>
+  </div>
+</div>
+
+<% if (legend.length > 0) { %>
+  <section class="year-legend" aria-label="Legenda de técnicos">
+    <% legend.forEach(function(item) { %>
+      <span class="legend-chip">
+        <span class="color-dot" style="background: <%= item.employee.color %>;" aria-hidden="true"></span>
+        <strong><%= item.employee.name %></strong>
+        <span class="legend-weeks"><%= item.weeks %> sem.</span>
+      </span>
+    <% }) %>
+  </section>
+<% } %>
+
+<div class="year-grid">
+  <% months.forEach(function(month) { %>
+    <article class="mini-month card">
+      <a class="mini-month-head" href="/calendario?year=<%= year %>&month=<%= month.index + 1 %>">
+        <h3><%= month.label %></h3>
+        <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="m9 6 6 6-6 6" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      </a>
+
+      <div class="mini-weekdays" aria-hidden="true">
+        <% ["S", "T", "Q", "Q", "S", "S", "D"].forEach(function(letter, index) { %>
+          <span title="<%= ["Segunda", "Terça", "Quarta", "Quinta", "Sexta", "Sábado", "Domingo"][index] %>"><%= letter %></span>
+        <% }) %>
+      </div>
+
+      <div class="mini-grid">
+        <% month.weeks.forEach(function(week) { %>
+          <% const employee = week.employee; %>
+          <% week.days.forEach(function(day) { %>
+            <% if (!day.inMonth) { %>
+              <span class="mini-day is-out" aria-hidden="true"></span>
+            <% } else { %>
+              <span
+                class="mini-day <%= day.isToday ? "is-today" : "" %>"
+                <% if (employee) { %>style="background: <%= employee.color %>; color: <%= contrastColor(employee.color) %>;"<% } %>
+                title="<%= formatDateBR(day.isoDate) %> · <%= employee ? employee.name + " (" + employee.sector + ")" : "Sem plantão definido" %>"
+              ><%= day.day %></span>
+            <% } %>
+          <% }) %>
+        <% }) %>
+      </div>
+    </article>
+  <% }) %>
+</div>
+
+<section class="calendar-note calendar-note--standalone">
+  <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="12" cy="12" r="9" stroke="currentColor" stroke-width="1.7"/><path d="M12 11v5m0-8h.01" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+  <p>
+    Cada bloco colorido é uma semana de plantão. A troca acontece aos domingos às
+    <strong><%= handoffTime %></strong>, quando o próximo técnico do rodízio assume.
+  </p>
+</section>

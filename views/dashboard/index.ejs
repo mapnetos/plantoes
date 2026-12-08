@@ -1,0 +1,187 @@
+<div class="page-heading">
+  <div>
+    <p class="eyebrow">Painel</p>
+    <h2>Visão geral</h2>
+    <p class="page-subtitle"><%= formatDateLongBR(todayISO) %></p>
+  </div>
+  <div class="page-actions">
+    <a class="btn btn-light" href="/calendario">
+      <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M7 3v3m10-3v3M4 9h16M5 5h14a1 1 0 0 1 1 1v13a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1Z" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg>
+      Calendário do mês
+    </a>
+    <% if (currentUser.role !== "VIEWER") { %>
+      <a class="btn btn-primary" href="/funcionarios/novo">
+        <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M12 5v14M5 12h14" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+        Novo técnico
+      </a>
+    <% } %>
+  </div>
+</div>
+
+<% if (onboarding) { %>
+  <section class="card onboarding">
+    <div class="onboarding-icon" aria-hidden="true">
+      <svg viewBox="0 0 24 24" fill="none"><path d="M7 3v3m10-3v3M4 9h16M5 5h14a1 1 0 0 1 1 1v13a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1Z" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>
+    </div>
+    <div>
+      <h3>Vamos montar sua primeira escala</h3>
+      <p>Cadastre os técnicos, confirme a âncora do rodízio e o sistema gera as semanas automaticamente.</p>
+      <div class="onboarding-steps">
+        <div><span>1</span><strong>Cadastre os técnicos</strong><small>Nome, setor e cor de identificação.</small></div>
+        <div><span>2</span><strong>Defina a âncora</strong><small>Quem começou em uma segunda-feira e em qual data.</small></div>
+        <div><span>3</span><strong>Confira a escala</strong><small>Calendário mensal e anual prontos.</small></div>
+      </div>
+      <div class="page-actions">
+        <% if (currentUser.role === "ADMIN") { %>
+          <a class="btn btn-primary" href="/configuracoes">Configurar escala</a>
+        <% } %>
+        <% if (currentUser.role !== "VIEWER") { %>
+          <a class="btn btn-light" href="/funcionarios/novo">Cadastrar técnico</a>
+        <% } %>
+      </div>
+      <% if (currentUser.role === "VIEWER") { %>
+        <p class="muted">Solicite ao administrador a configuração inicial da escala.</p>
+      <% } %>
+    </div>
+  </section>
+<% } else if (!current) { %>
+  <section class="alert alert--warning" role="alert">
+    <span class="alert-text">Não foi possível determinar o plantão da semana. Verifique a configuração da escala.</span>
+    <% if (currentUser.role === "ADMIN") { %><a class="btn btn-sm btn-light" href="/configuracoes">Configurar</a><% } %>
+  </section>
+<% } else { %>
+  <section class="hero-current" style="--accent: <%= current.employee.color %>; --accent-soft: <%= current.employee.color %>1f;">
+    <div class="hero-current-main">
+      <div class="hero-current-top">
+        <span class="live-dot" aria-hidden="true"></span>
+        <span class="eyebrow">Plantão desta semana</span>
+        <span class="badge <%= current.source === "MANUAL" ? "badge-warning" : "badge-soft" %>">
+          <%= current.source === "MANUAL" ? "Ajuste manual" : "Rodízio automático" %>
+        </span>
+      </div>
+
+      <div class="hero-person">
+        <span class="avatar avatar--xl" style="background: <%= current.employee.color %>; color: <%= contrastColor(current.employee.color) %>;">
+          <%= current.employee.name.charAt(0).toUpperCase() %>
+        </span>
+        <div>
+          <h2><%= current.employee.name %></h2>
+          <p><%= current.employee.sector %></p>
+        </div>
+      </div>
+
+      <div class="hero-period">
+        <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M7 3v3m10-3v3M4 9h16M5 5h14a1 1 0 0 1 1 1v13a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1Z" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg>
+        <span><%= weekRangeLabel(currentWeekISO, handoffTime) %></span>
+      </div>
+
+      <% if (current.notes) { %>
+        <p class="hero-note"><strong>Observação:</strong> <%= current.notes %></p>
+      <% } %>
+
+      <div class="hero-actions">
+        <a class="btn btn-dark" href="/calendario">Abrir calendário</a>
+        <a class="btn btn-ghost-dark" href="/plantao">Ver escala completa</a>
+      </div>
+    </div>
+
+    <aside class="hero-current-side">
+      <span class="hero-side-label">Próxima troca de plantão</span>
+      <strong class="hero-side-date"><%= handoffDate ? formatDateTimeBR(handoffDate) : "—" %></strong>
+      <p>Passagem para o próximo técnico do rodízio.</p>
+      <div class="hero-side-divider"></div>
+      <span class="hero-side-label">Técnicos ativos</span>
+      <strong class="hero-side-value"><%= activeEmployees.length %></strong>
+      <a class="hero-side-link" href="/funcionarios">Gerenciar técnicos →</a>
+    </aside>
+  </section>
+
+  <div class="grid grid-2">
+    <section class="card">
+      <div class="card-head">
+        <div>
+          <h3>Próximas semanas</h3>
+          <p>Sequência do rodízio a partir da semana atual.</p>
+        </div>
+        <a class="link-arrow" href="/plantao">Ver todas</a>
+      </div>
+
+      <% if (upcoming.length === 0) { %>
+        <div class="empty-inline">Nenhuma semana futura encontrada.</div>
+      <% } else { %>
+        <ul class="week-list">
+          <% upcoming.forEach(function(item) { %>
+            <li class="week-item" style="--tech: <%= item.assignment.employee.color %>;">
+              <span class="week-item-bar" aria-hidden="true"></span>
+              <span class="avatar avatar--sm" style="background: <%= item.assignment.employee.color %>; color: <%= contrastColor(item.assignment.employee.color) %>;">
+                <%= item.assignment.employee.name.charAt(0).toUpperCase() %>
+              </span>
+              <div class="week-item-main">
+                <strong><%= item.assignment.employee.name %></strong>
+                <span><%= weekRangeShort(item.weekStartISO) %> · até <%= handoffTime %></span>
+              </div>
+              <span class="badge <%= item.assignment.source === "MANUAL" ? "badge-warning" : "badge-soft" %>">
+                <%= item.assignment.source === "MANUAL" ? "Manual" : "Rodízio" %>
+              </span>
+            </li>
+          <% }) %>
+        </ul>
+      <% } %>
+    </section>
+
+    <section class="card">
+      <div class="card-head">
+        <div>
+          <h3>Ordem do rodízio</h3>
+          <p>Técnicos ativos e a posição de cada um.</p>
+        </div>
+        <% if (currentUser.role !== "VIEWER") { %>
+          <a class="link-arrow" href="/funcionarios">Editar</a>
+        <% } %>
+      </div>
+
+      <ol class="rotation-list">
+        <% activeEmployees.forEach(function(employee, index) { %>
+          <li>
+            <span class="rotation-index"><%= index + 1 %></span>
+            <span class="color-dot" style="background: <%= employee.color %>;" aria-hidden="true"></span>
+            <div>
+              <strong><%= employee.name %></strong>
+              <span><%= employee.sector %></span>
+            </div>
+            <% if (settings && settings.anchorEmployeeId === employee.id) { %>
+              <span class="badge badge-soft">Âncora</span>
+            <% } %>
+          </li>
+        <% }) %>
+      </ol>
+    </section>
+  </div>
+
+  <div class="stat-grid">
+    <article class="stat-card">
+      <span class="stat-icon stat-icon--teal" aria-hidden="true">
+        <svg viewBox="0 0 24 24" fill="none"><path d="M16 20v-1.5c0-2.5-2-4.5-4.5-4.5h-3C6 14 4 16 4 18.5V20M10 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8Z" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg>
+      </span>
+      <div><strong><%= activeEmployees.length %></strong><span>Técnicos ativos</span></div>
+    </article>
+    <article class="stat-card">
+      <span class="stat-icon stat-icon--blue" aria-hidden="true">
+        <svg viewBox="0 0 24 24" fill="none"><path d="M7 3v3m10-3v3M4 9h16M5 5h14a1 1 0 0 1 1 1v13a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1Z" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg>
+      </span>
+      <div><strong><%= settings ? settings.handoffTime : "—" %></strong><span>Horário da troca</span></div>
+    </article>
+    <article class="stat-card">
+      <span class="stat-icon stat-icon--amber" aria-hidden="true">
+        <svg viewBox="0 0 24 24" fill="none"><path d="M4 12a8 8 0 1 1 2.3 5.7M4 12V7m0 5h5" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      </span>
+      <div><strong><%= settings && settings.avoidSameSector ? "Ativa" : "Livre" %></strong><span>Alternância de setores</span></div>
+    </article>
+    <article class="stat-card">
+      <span class="stat-icon stat-icon--violet" aria-hidden="true">
+        <svg viewBox="0 0 24 24" fill="none"><path d="M12 3 4 7v5c0 5 3.4 9.3 8 10 4.6-.7 8-5 8-10V7l-8-4Z" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/></svg>
+      </span>
+      <div><strong><%= totalEmployees %></strong><span>Técnicos cadastrados</span></div>
+    </article>
+  </div>
+<% } %>

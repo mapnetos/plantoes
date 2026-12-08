@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="pt-BR" data-theme="light">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="color-scheme" content="light dark" />
+    <meta name="theme-color" content="#0b1f2a" />
+    <meta name="referrer" content="no-referrer" />
+    <title><%= typeof title !== "undefined" ? title : appName %> · <%= appName %></title>
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="stylesheet" href="/css/app.css" />
+    <script nonce="<%= cspNonce %>">
+      (function () {
+        try {
+          var saved = localStorage.getItem("plantoes-theme");
+          if (saved === "dark" || saved === "light") {
+            document.documentElement.dataset.theme = saved;
+          }
+        } catch (error) {}
+      })();
+    </script>
+  </head>
+  <body>
+    <a class="skip-link" href="#main-content">Pular para o conteúdo</a>
+
+    <div class="app-shell">
+      <%- include("partials/sidebar") %>
+
+      <div class="app-main">
+        <%- include("partials/topbar") %>
+
+        <main id="main-content" class="content">
+          <%- include("partials/flash") %>
+          <%- body %>
+        </main>
+
+        <footer class="app-footer">
+          <span><%= companyName %> · <%= appName %> v<%= appVersion %></span>
+          <span>Escala semanal · troca aos domingos</span>
+        </footer>
+      </div>
+    </div>
+
+    <script src="/js/app.js" defer></script>
+  </body>
+</html>

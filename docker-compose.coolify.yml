@@ -1,0 +1,74 @@
+# Docker Compose para o Coolify (sem Caddy).
+#
+# O Coolify já fornece proxy reverso e HTTPS. Este arquivo sobe apenas a
+# aplicação e o PostgreSQL. Use-o como "Docker Compose Location" no Coolify.
+#
+# No Coolify:
+#   - Build strategy: Docker Compose
+#   - Base Directory: /
+#   - Docker Compose Location: /docker-compose.coolify.yml
+#   - Domains: serviço "app", porta 3000
+#     Ex.: https://plantoes.seudominio.com:3000
+#
+# Variáveis geradas pelo Coolify (SERVICE_*) não precisam ser preenchidas
+# manualmente. As demais aparecem em Environment Variables.
+
+services:
+  db:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB:-plantoes}
+      POSTGRES_USER: ${SERVICE_USER_POSTGRES}
+      POSTGRES_PASSWORD: ${SERVICE_PASSWORD_POSTGRES}
+      PGDATA: /var/lib/postgresql/data/pgdata
+    volumes:
+      - db-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+      start_period: 20s
+    security_opt:
+      - no-new-privileges:true
+
+  app:
+    build:
+      context: .
+      target: runtime
+    restart: unless-stopped
+    environment:
+      NODE_ENV: production
+      PORT: "3000"
+      APP_NAME: ${APP_NAME:-Plantões}
+      COMPANY_NAME: ${COMPANY_NAME:-Minha Empresa}
+      APP_URL: ${APP_URL:?Defina APP_URL com a URL pública HTTPS}
+      APP_TIMEZONE: ${APP_TIMEZONE:-America/Sao_Paulo}
+      DATABASE_URL: postgresql://${SERVICE_USER_POSTGRES}:${SERVICE_PASSWORD_POSTGRES}@db:5432/${POSTGRES_DB:-plantoes}?schema=public
+      SESSION_SECRET: ${SERVICE_HEX_64_SESSION}
+      COOKIE_SECURE: ${COOKIE_SECURE:-true}
+      TRUST_PROXY: ${TRUST_PROXY:-1}
+      LOG_LEVEL: ${LOG_LEVEL:-info}
+      ADMIN_EMAIL: ${ADMIN_EMAIL:?Defina o e-mail do administrador}
+      ADMIN_PASSWORD: ${ADMIN_PASSWORD:?Defina uma senha inicial forte}
+      SEED_ANCHOR_DATE: ${SEED_ANCHOR_DATE:-2026-11-30}
+      SEED_TECH_1_NAME: ${SEED_TECH_1_NAME:-François}
+      SEED_TECH_2_NAME: ${SEED_TECH_2_NAME:-Técnico 2}
+      SEED_TECH_3_NAME: ${SEED_TECH_3_NAME:-Diniz}
+      SEED_TECH_4_NAME: ${SEED_TECH_4_NAME:-Rodger}
+      SEED_SECTOR_A: ${SEED_SECTOR_A:-Equipe A}
+      SEED_SECTOR_B: ${SEED_SECTOR_B:-Equipe B}
+      RUN_SEED: ${RUN_SEED:-true}
+    depends_on:
+      db:
+        condition: service_healthy
+    expose:
+      - "3000"
+    security_opt:
+      - no-new-privileges:true
+    cap_drop:
+      - ALL
+
+volumes:
+  db-data:

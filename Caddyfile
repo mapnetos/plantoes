@@ -1,0 +1,17 @@
+{
+	email {$ACME_EMAIL:admin@example.com}
+}
+
+# Em produção, APP_DOMAIN deve ser o domínio público (ex.: plantoes.suaempresa.com.br).
+# Para uso local, use "localhost" — o Caddy gera um certificado interno.
+{$APP_DOMAIN:localhost} {
+	encode zstd gzip
+	reverse_proxy app:3000
+
+	header {
+		Strict-Transport-Security "max-age=31536000; includeSubDomains"
+		X-Content-Type-Options "nosniff"
+		Referrer-Policy "no-referrer"
+		-Server
+	}
+}

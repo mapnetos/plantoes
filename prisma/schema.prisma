@@ -1,0 +1,113 @@
+// ---------------------------------------------------------------------------
+// Esquema de dados do sistema de plantões
+// Banco: PostgreSQL
+// ---------------------------------------------------------------------------
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum Role {
+  ADMIN
+  EDITOR
+  VIEWER
+}
+
+enum AssignmentSource {
+  ROTATION
+  MANUAL
+}
+
+/// Usuários que acessam o sistema (login).
+model User {
+  id                 String    @id @default(cuid())
+  name               String
+  email              String    @unique
+  passwordHash       String
+  role               Role      @default(VIEWER)
+  active             Boolean   @default(true)
+  mustChangePassword Boolean   @default(true)
+  failedLoginCount   Int       @default(0)
+  lockedUntil        DateTime?
+  lastLoginAt        DateTime?
+  createdAt          DateTime  @default(now())
+  updatedAt          DateTime  @updatedAt
+
+  @@index([active])
+}
+
+/// Técnicos que participam do rodízio de plantão.
+model Employee {
+  id            String   @id @default(cuid())
+  name          String
+  shortName     String
+  email         String?  @unique
+  phone         String?
+  sector        String
+  color         String   @default("#2563eb")
+  rotationOrder Int      @unique
+  active        Boolean  @default(true)
+  notes         String?
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+
+  assignments Assignment[]
+  settings    Settings?    @relation("AnchorEmployee")
+
+  @@index([active, rotationOrder])
+}
+
+/// Configuração única (id = 1) da escala.
+model Settings {
+  id               Int      @id @default(1)
+  companyName      String   @default("Minha Empresa")
+  anchorDate       DateTime @db.Date
+  anchorEmployeeId String   @unique
+  handoffTime      String   @default("12:00")
+  avoidSameSector  Boolean  @default(true)
+  createdAt        DateTime @default(now())
+  updatedAt        DateTime @updatedAt
+
+  anchorEmployee Employee @relation("AnchorEmployee", fields: [anchorEmployeeId], references: [id], onDelete: Restrict)
+}
+
+/// Uma semana de plantão. weekStart é sempre uma segunda-feira (UTC, date-only).
+model Assignment {
+  id             String           @id @default(cuid())
+  weekStart      DateTime         @db.Date @unique
+  employeeId     String
+  source         AssignmentSource @default(ROTATION)
+  notes          String?
+  createdByEmail String?
+  updatedByEmail String?
+  createdAt      DateTime         @default(now())
+  updatedAt      DateTime         @updatedAt
+
+  employee Employee @relation(fields: [employeeId], references: [id], onDelete: Restrict)
+
+  @@index([employeeId])
+  @@index([source])
+}
+
+/// Trilha de auditoria de ações sensíveis.
+model AuditLog {
+  id        String   @id @default(cuid())
+  userId    String?
+  userEmail String?
+  action    String
+  entity    String?
+  entityId  String?
+  details   Json?
+  ip        String?
+  userAgent String?
+  createdAt DateTime @default(now())
+
+  @@index([createdAt])
+  @@index([action])
+  @@index([userId])
+}

@@ -1,0 +1,79 @@
+<aside class="sidebar" id="sidebar" aria-label="Menu principal">
+  <div class="brand">
+    <span class="brand-mark" aria-hidden="true">
+      <svg viewBox="0 0 48 48" fill="none" role="img">
+        <path d="M24 4 41 10v12c0 10.6-7.1 18.8-17 22C14.1 40.8 7 32.6 7 22V10L24 4Z" fill="currentColor" opacity=".2"/>
+        <path d="M24 7.2 38 12.2v9.9c0 8.8-5.7 15.7-14 18.7-8.3-3-14-9.9-14-18.7v-9.9L24 7.2Z" stroke="currentColor" stroke-width="2"/>
+        <path d="M16 20h16M16 27h10" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+        <circle cx="32" cy="29" r="5" fill="currentColor"/>
+      </svg>
+    </span>
+    <div class="brand-text">
+      <strong><%= companyName %></strong>
+      <span>Gestão de plantões</span>
+    </div>
+    <button class="icon-btn sidebar-close" type="button" data-sidebar-close aria-label="Fechar menu">
+      <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+    </button>
+  </div>
+
+  <nav class="nav">
+    <p class="nav-section">Operação</p>
+
+    <a class="nav-link <%= currentPath === "/dashboard" ? "is-active" : "" %>" href="/dashboard" <%= currentPath === "/dashboard" ? 'aria-current="page"' : "" %>>
+      <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M4 13h6V4H4v9Zm0 7h6v-4H4v4Zm10 0h6v-9h-6v9Zm0-16v4h6V4h-6Z" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/></svg>
+      <span>Visão geral</span>
+    </a>
+
+    <a class="nav-link <%= currentPath === "/calendario" ? "is-active" : "" %>" href="/calendario" <%= currentPath === "/calendario" ? 'aria-current="page"' : "" %>>
+      <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M7 3v3m10-3v3M4 9h16M5 5h14a1 1 0 0 1 1 1v13a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1Z" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/><path d="M8 13h2m4 0h2M8 17h2m4 0h2" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg>
+      <span>Calendário mensal</span>
+    </a>
+
+    <a class="nav-link <%= currentPath === "/calendario/ano" ? "is-active" : "" %>" href="/calendario/ano" <%= currentPath === "/calendario/ano" ? 'aria-current="page"' : "" %>>
+      <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M4 5h6v6H4V5Zm10 0h6v6h-6V5ZM4 14h6v6H4v-6Zm10 0h6v6h-6v-6Z" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/></svg>
+      <span>Calendário anual</span>
+    </a>
+
+    <a class="nav-link <%= currentPath === "/plantao" ? "is-active" : "" %>" href="/plantao" <%= currentPath === "/plantao" ? 'aria-current="page"' : "" %>>
+      <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M7 4h10a2 2 0 0 1 2 2v14l-7-4-7 4V6a2 2 0 0 1 2-2Z" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/></svg>
+      <span>Escala do ano</span>
+    </a>
+
+    <a class="nav-link <%= currentPath.startsWith("/funcionarios") ? "is-active" : "" %>" href="/funcionarios" <%= currentPath.startsWith("/funcionarios") ? 'aria-current="page"' : "" %>>
+      <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M16 20v-1.5c0-2.5-2-4.5-4.5-4.5h-3C6 14 4 16 4 18.5V20M10 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8Zm7-3v6m3-3h-6" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      <span>Técnicos</span>
+    </a>
+
+    <% if (currentUser.role === "ADMIN") { %>
+      <p class="nav-section">Administração</p>
+
+      <a class="nav-link <%= currentPath === "/configuracoes" ? "is-active" : "" %>" href="/configuracoes" <%= currentPath === "/configuracoes" ? 'aria-current="page"' : "" %>>
+        <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M12 15.5a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7Z" stroke="currentColor" stroke-width="1.7"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.9l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.9-.3 1.7 1.7 0 0 0-1 1.6V21a2 2 0 1 1-4 0v-.2a1.7 1.7 0 0 0-1-1.6 1.7 1.7 0 0 0-1.9.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.9 1.7 1.7 0 0 0-1.6-1H3a2 2 0 1 1 0-4h.2a1.7 1.7 0 0 0 1.6-1 1.7 1.7 0 0 0-.3-1.9l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.9.3h.1a1.7 1.7 0 0 0 1-1.6V3a2 2 0 1 1 4 0v.2a1.7 1.7 0 0 0 1 1.6 1.7 1.7 0 0 0 1.9-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.9v.1a1.7 1.7 0 0 0 1.6 1H21a2 2 0 1 1 0 4h-.2a1.7 1.7 0 0 0-1.4 1Z" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        <span>Configurações</span>
+      </a>
+
+      <a class="nav-link <%= currentPath.startsWith("/usuarios") ? "is-active" : "" %>" href="/usuarios" <%= currentPath.startsWith("/usuarios") ? 'aria-current="page"' : "" %>>
+        <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M15 19a4 4 0 0 0-8 0M11 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8Zm6 0 2 2 3-3" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        <span>Usuários</span>
+      </a>
+
+      <a class="nav-link <%= currentPath.startsWith("/auditoria") ? "is-active" : "" %>" href="/auditoria" <%= currentPath.startsWith("/auditoria") ? 'aria-current="page"' : "" %>>
+        <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M9 4h6m-7 3h8M6 4h12a1 1 0 0 1 1 1v15l-3.5-2L12 20l-3.5-2L5 20V5a1 1 0 0 1 1-1Z" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/><path d="M9 12h6m-6 4h4" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg>
+        <span>Auditoria</span>
+      </a>
+    <% } %>
+  </nav>
+
+  <div class="sidebar-footer">
+    <div class="sidebar-user">
+      <span class="avatar avatar--sm"><%= currentUser.name.charAt(0).toUpperCase() %></span>
+      <div>
+        <strong><%= currentUser.name %></strong>
+        <span><%= roleLabels[currentUser.role] %></span>
+      </div>
+    </div>
+    <span class="version">v<%= appVersion %></span>
+  </div>
+</aside>
+<div class="sidebar-backdrop" data-sidebar-close hidden></div>

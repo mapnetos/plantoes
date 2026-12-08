@@ -1,0 +1,135 @@
+<div class="page-heading">
+  <div>
+    <p class="eyebrow">Cadastro</p>
+    <h2><%= mode === "create" ? "Novo técnico" : "Editar técnico" %></h2>
+    <p class="page-subtitle"><%= mode === "create" ? "Inclua uma pessoa no rodízio de plantão." : "Atualize os dados e a identificação visual." %></p>
+  </div>
+  <div class="page-actions">
+    <a class="btn btn-light" href="/funcionarios">Voltar</a>
+  </div>
+</div>
+
+<% if (formError) { %>
+  <div class="alert alert--error" role="alert">
+    <span class="alert-icon" aria-hidden="true">
+      <svg viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="9" stroke="currentColor" stroke-width="1.8"/><path d="M12 7v6m0 4h.01" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+    </span>
+    <span class="alert-text"><%= formError %></span>
+  </div>
+<% } %>
+
+<form method="post" action="<%= action %>" class="form-layout">
+  <input type="hidden" name="_csrf" value="<%= csrfToken %>" />
+
+  <section class="card form-card">
+    <div class="card-head">
+      <div>
+        <h3>Dados do técnico</h3>
+        <p>Informações usadas no cadastro e nos contatos internos.</p>
+      </div>
+      <span class="badge badge-soft">Ordem <%= values.rotationOrder || "nova" %></span>
+    </div>
+
+    <div class="form-grid">
+      <div class="field field--span2">
+        <label for="name">Nome completo <span class="req">*</span></label>
+        <input id="name" name="name" type="text" maxlength="120" required value="<%= values.name %>" aria-invalid="<%= fieldErrors.name ? 'true' : 'false' %>" />
+        <% if (fieldErrors.name) { %><p class="field-error"><%= fieldErrors.name %></p><% } %>
+      </div>
+
+      <div class="field">
+        <label for="shortName">Nome curto <span class="req">*</span></label>
+        <input id="shortName" name="shortName" type="text" maxlength="20" required value="<%= values.shortName %>" aria-invalid="<%= fieldErrors.shortName ? 'true' : 'false' %>" />
+        <p class="field-hint">Exibido nas células do calendário. Ex.: “François”.</p>
+        <% if (fieldErrors.shortName) { %><p class="field-error"><%= fieldErrors.shortName %></p><% } %>
+      </div>
+
+      <div class="field">
+        <label for="sector">Setor <span class="req">*</span></label>
+        <input id="sector" name="sector" type="text" maxlength="80" required value="<%= values.sector %>" aria-invalid="<%= fieldErrors.sector ? 'true' : 'false' %>" />
+        <p class="field-hint">Usado na regra de alternância de setores.</p>
+        <% if (fieldErrors.sector) { %><p class="field-error"><%= fieldErrors.sector %></p><% } %>
+      </div>
+
+      <div class="field">
+        <label for="email">E-mail</label>
+        <input id="email" name="email" type="email" maxlength="160" value="<%= values.email %>" aria-invalid="<%= fieldErrors.email ? 'true' : 'false' %>" />
+        <% if (fieldErrors.email) { %><p class="field-error"><%= fieldErrors.email %></p><% } %>
+      </div>
+
+      <div class="field">
+        <label for="phone">Telefone</label>
+        <input id="phone" name="phone" type="text" maxlength="40" value="<%= values.phone %>" aria-invalid="<%= fieldErrors.phone ? 'true' : 'false' %>" />
+        <% if (fieldErrors.phone) { %><p class="field-error"><%= fieldErrors.phone %></p><% } %>
+      </div>
+
+      <div class="field field--span2">
+        <label for="notes">Observações</label>
+        <textarea id="notes" name="notes" rows="3" maxlength="500" aria-invalid="<%= fieldErrors.notes ? 'true' : 'false' %>"><%= values.notes %></textarea>
+        <p class="field-hint">Opcional. Não aparece no calendário.</p>
+        <% if (fieldErrors.notes) { %><p class="field-error"><%= fieldErrors.notes %></p><% } %>
+      </div>
+    </div>
+  </section>
+
+  <section class="card form-card">
+    <div class="card-head">
+      <div>
+        <h3>Identificação visual</h3>
+        <p>A cor será usada nos dias do calendário mensal e anual.</p>
+      </div>
+    </div>
+
+    <div class="color-field">
+      <div class="color-preview" style="background: <%= values.color %>;" aria-hidden="true">
+        <span style="color: <%= contrastColor(values.color) %>;"><%= (values.shortName || values.name || "T").charAt(0).toUpperCase() %></span>
+      </div>
+      <div class="color-controls">
+        <label for="color">Cor do técnico</label>
+        <div class="color-input-row">
+          <input id="color" name="color" type="color" value="<%= values.color %>" aria-invalid="<%= fieldErrors.color ? 'true' : 'false' %>" />
+          <span class="color-value" data-color-value><%= values.color %></span>
+        </div>
+        <div class="swatches" aria-label="Sugestões de cores">
+          <% colorPalette.forEach(function(color) { %>
+            <button class="swatch <%= values.color.toLowerCase() === color.toLowerCase() ? "is-selected" : "" %>" type="button" data-color-swatch="<%= color %>" style="--swatch: <%= color %>;" aria-label="Usar cor <%= color %>"></button>
+          <% }) %>
+        </div>
+        <% if (fieldErrors.color) { %><p class="field-error"><%= fieldErrors.color %></p><% } %>
+      </div>
+    </div>
+
+    <label class="check-row">
+      <input type="checkbox" name="active" <%= values.active ? "checked" : "" %> />
+      <span>
+        <strong>Técnico ativo no rodízio</strong>
+        <small>Desmarque para manter o histórico sem incluí-lo em novas escalas.</small>
+      </span>
+    </label>
+  </section>
+
+  <aside class="form-side">
+    <div class="info-panel info-panel--vertical">
+      <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M12 3 4 7v5c0 5 3.4 9.3 8 10 4.6-.7 8-5 8-10V7l-8-4Z" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/><path d="M9 12l2 2 4-4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      <div>
+        <strong>Como funciona a ordem</strong>
+        <p>Novos técnicos entram no fim do rodízio. A posição pode ser ajustada depois, na lista de técnicos.</p>
+      </div>
+    </div>
+
+    <div class="info-panel info-panel--vertical">
+      <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M4 12a8 8 0 1 1 2.3 5.7M4 12V7m0 5h5" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      <div>
+        <strong>Alternância de setores</strong>
+        <p>Se dois técnicos são do mesmo setor, o sistema impede que fiquem em semanas consecutivas.</p>
+      </div>
+    </div>
+
+    <div class="form-actions">
+      <button class="btn btn-primary btn-block" type="submit" data-submit-button>
+        <%= mode === "create" ? "Cadastrar técnico" : "Salvar alterações" %>
+      </button>
+      <a class="btn btn-light btn-block" href="/funcionarios">Cancelar</a>
+    </div>
+  </aside>
+</form>

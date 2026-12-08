@@ -1,0 +1,36 @@
+# Dependências e artefatos locais
+node_modules
+dist
+coverage
+*.tsbuildinfo
+.cache
+.eslintcache
+
+# Ambiente e segredos
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.crt
+secrets
+
+# Versionamento e editores
+.git
+.gitignore
+.github
+.vscode
+.idea
+.DS_Store
+Thumbs.db
+
+# Testes, documentação e backups (não entram na imagem)
+tests
+docs
+backups
+*.dump
+*.sql.gz
+*.log
+README.md
+SECURITY.md
+CHANGELOG.md

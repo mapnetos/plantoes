@@ -1,0 +1,139 @@
+<div class="page-heading">
+  <div>
+    <p class="eyebrow">Administração</p>
+    <h2><%= mode === "create" ? "Novo usuário" : "Editar usuário" %></h2>
+    <p class="page-subtitle"><%= mode === "create" ? "Crie uma conta de acesso ao sistema." : "Atualize perfil, dados e senha." %></p>
+  </div>
+  <div class="page-actions">
+    <a class="btn btn-light" href="/usuarios">Voltar</a>
+  </div>
+</div>
+
+<% if (formError) { %>
+  <div class="alert alert--error" role="alert">
+    <span class="alert-icon" aria-hidden="true">
+      <svg viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="9" stroke="currentColor" stroke-width="1.8"/><path d="M12 7v6m0 4h.01" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+    </span>
+    <span class="alert-text"><%= formError %></span>
+  </div>
+<% } %>
+
+<div class="form-layout">
+  <div class="form-main">
+    <form method="post" action="<%= action %>" class="card form-card">
+      <input type="hidden" name="_csrf" value="<%= csrfToken %>" />
+
+      <div class="card-head">
+        <div>
+          <h3>Dados da conta</h3>
+          <p>O e-mail é usado como login e precisa ser único.</p>
+        </div>
+      </div>
+
+      <div class="form-grid">
+        <div class="field field--span2">
+          <label for="name">Nome <span class="req">*</span></label>
+          <input id="name" name="name" type="text" maxlength="120" required value="<%= values.name %>" aria-invalid="<%= fieldErrors.name ? 'true' : 'false' %>" />
+          <% if (fieldErrors.name) { %><p class="field-error"><%= fieldErrors.name %></p><% } %>
+        </div>
+
+        <div class="field">
+          <label for="email">E-mail <span class="req">*</span></label>
+          <input id="email" name="email" type="email" maxlength="160" required value="<%= values.email %>" aria-invalid="<%= fieldErrors.email ? 'true' : 'false' %>" />
+          <% if (fieldErrors.email) { %><p class="field-error"><%= fieldErrors.email %></p><% } %>
+        </div>
+
+        <div class="field">
+          <label for="role">Perfil de permissão <span class="req">*</span></label>
+          <select id="role" name="role" class="select" required aria-invalid="<%= fieldErrors.role ? 'true' : 'false' %>">
+            <option value="ADMIN" <%= values.role === "ADMIN" ? "selected" : "" %>>Administrador</option>
+            <option value="EDITOR" <%= values.role === "EDITOR" ? "selected" : "" %>>Editor</option>
+            <option value="VIEWER" <%= values.role === "VIEWER" ? "selected" : "" %>>Visualizador</option>
+          </select>
+          <% if (fieldErrors.role) { %><p class="field-error"><%= fieldErrors.role %></p><% } %>
+        </div>
+
+        <% if (mode === "create") { %>
+          <div class="field field--span2">
+            <label for="password">Senha inicial <span class="req">*</span></label>
+            <div class="password-field">
+              <input id="password" name="password" type="password" minlength="12" required autocomplete="new-password" aria-invalid="<%= fieldErrors.password ? 'true' : 'false' %>" />
+              <button class="password-toggle" type="button" data-toggle-password="password">Mostrar</button>
+            </div>
+            <p class="field-hint">Mínimo de 12 caracteres, com pelo menos uma letra e um número.</p>
+            <% if (fieldErrors.password) { %><p class="field-error"><%= fieldErrors.password %></p><% } %>
+          </div>
+        <% } %>
+
+        <div class="field field--span2">
+          <label class="check-row">
+            <input type="checkbox" name="active" <%= values.active ? "checked" : "" %> />
+            <span>
+              <strong>Conta ativa</strong>
+              <small>Desativada, a conta não consegue fazer login.</small>
+            </span>
+          </label>
+        </div>
+      </div>
+
+      <div class="form-actions form-actions--horizontal">
+        <button class="btn btn-primary" type="submit" data-submit-button><%= mode === "create" ? "Criar usuário" : "Salvar alterações" %></button>
+        <a class="btn btn-light" href="/usuarios">Cancelar</a>
+      </div>
+    </form>
+
+    <% if (mode === "edit") { %>
+      <form method="post" action="/usuarios/<%= userId %>/senha" class="card form-card">
+        <input type="hidden" name="_csrf" value="<%= csrfToken %>" />
+        <div class="card-head">
+          <div>
+            <h3>Redefinir senha</h3>
+            <p>O usuário será obrigado a trocar a senha no próximo acesso.</p>
+          </div>
+        </div>
+
+        <% if (passwordError) { %>
+          <div class="alert alert--error" role="alert"><span class="alert-text"><%= passwordError %></span></div>
+        <% } %>
+
+        <div class="field">
+          <label for="reset-password">Nova senha</label>
+          <div class="password-field">
+            <input id="reset-password" name="password" type="password" minlength="12" required autocomplete="new-password" />
+            <button class="password-toggle" type="button" data-toggle-password="reset-password">Mostrar</button>
+          </div>
+          <p class="field-hint">Mínimo de 12 caracteres, com pelo menos uma letra e um número.</p>
+        </div>
+
+        <div class="form-actions form-actions--horizontal">
+          <button class="btn btn-dark" type="submit" data-confirm="Redefinir a senha deste usuário?">Redefinir senha</button>
+        </div>
+      </form>
+    <% } %>
+  </div>
+
+  <aside class="form-side">
+    <div class="info-panel info-panel--vertical">
+      <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M12 3 4 7v5c0 5 3.4 9.3 8 10 4.6-.7 8-5 8-10V7l-8-4Z" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/><path d="M9 12l2 2 4-4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      <div>
+        <strong>Perfis</strong>
+        <ul class="mini-list">
+          <li><strong>Administrador:</strong> tudo, incluindo usuários, configurações e auditoria.</li>
+          <li><strong>Editor:</strong> técnicos, escala e ajustes manuais.</li>
+          <li><strong>Visualizador:</strong> somente leitura.</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="info-panel info-panel--vertical">
+      <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="12" cy="12" r="9" stroke="currentColor" stroke-width="1.7"/><path d="M12 11v5m0-8h.01" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+      <div>
+        <strong>Segurança</strong>
+        <p>
+          Após 5 tentativas incorretas, a conta é bloqueada por 15 minutos.
+          Todos os acessos e alterações são registrados na auditoria.
+        </p>
+      </div>
+    </div>
+  </aside>
+</div>
