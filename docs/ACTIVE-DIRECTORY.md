@@ -147,18 +147,30 @@ resolvem isso; é necessário:
 Valide a partir do **servidor/container** onde a aplicação roda:
 
 ```bash
-# Linux
-nc -vz 192.168.254.111 389
+# Linux — teste TCP
+nc -vz 192.168.254.211 389
 # ou
-timeout 5 bash -c '</dev/tcp/192.168.254.111/389' && echo ok
+timeout 5 bash -c '</dev/tcp/192.168.254.211/389' && echo ok
+
+# Linux — confirme L2/ARP e rota
+ip route get 192.168.254.211
+ip neigh show 192.168.254.211
+ping -c 2 192.168.254.211
 ```
 
 ```powershell
 # Windows (host)
-Test-NetConnection 192.168.254.111 -Port 389
+Test-NetConnection 192.168.254.211 -Port 389
 ```
 
-Se o host alcança mas o container não, o problema está no roteamento/NAT da rede Docker do Coolify.
+Como interpretar:
+
+- `ip neigh` com `REACHABLE` e porta 389 aberta: host e AD estão na mesma L2; siga para bind/Base DN.
+- `ip neigh` com `FAILED`/`INCOMPLETE`, `ping` 100% perda e `No route to host`: **não há L2/rota** entre esse servidor e o AD. Confirme o IP do DC, a VLAN e o firewall. Senha/usuário não resolvem isso.
+- O host alcançar o gateway e outros IPs da mesma faixa, mas não o DC, indica VLAN diferente, isolamento de porta/switch ou firewall de rede.
+- Se o host alcança mas o container não, o problema está no roteamento/NAT da rede Docker do Coolify.
+
+> Em ambientes com Coolify, execute os testes no **host** e também com `docker exec` no container da aplicação. O IP do AD deve ser o mesmo nos dois cenários.
 
 ## Diagnóstico
 

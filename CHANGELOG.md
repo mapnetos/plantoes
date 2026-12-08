@@ -18,6 +18,8 @@ O formato segue [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/) e o 
 
 - Requisitos de conectividade entre o servidor da aplicação e o controlador de domínio.
 - Diagnóstico de `EHOSTUNREACH`, `ETIMEDOUT` e `AD_NOT_CONFIGURED`.
+- Diagnóstico de L2/ARP (`ip neigh`, `ip route get`, `ping`) para separar falta de rota de erro de
+  credenciais.
 - Orientação sobre Base DN, bind, teste e importação.
 - Tamanho local do projeto (`node_modules` ~400 MB, ignorado pelo Git e recriável com `npm ci`).
 
