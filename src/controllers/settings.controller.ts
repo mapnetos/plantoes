@@ -348,7 +348,7 @@ export async function importAd(req: Request, res: Response): Promise<void> {
     setFlash(
       req,
       result.warnings.length > 0 ? "warning" : "success",
-      `Importação concluída: ${result.created} criado(s), ${result.updated} atualizado(s), ${result.skipped} ignorado(s).${warning ? ` ${warning}` : ""}`,
+      `Importação concluída: ${result.created} criado(s), ${result.updated} atualizado(s), ${result.deactivated} desativado(s), ${result.skipped} ignorado(s).${warning ? ` ${warning}` : ""}`,
     );
     await recordAudit(req, {
       action: "AD_USERS_IMPORTED",
@@ -356,6 +356,7 @@ export async function importAd(req: Request, res: Response): Promise<void> {
       details: {
         created: result.created,
         updated: result.updated,
+        deactivated: result.deactivated,
         skipped: result.skipped,
         warnings: result.warnings,
       },

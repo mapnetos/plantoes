@@ -7,7 +7,9 @@ import { hashPassword, verifyPassword } from "../lib/password";
 import { prisma } from "../lib/prisma";
 import type { SessionUser } from "../types/express";
 import type { LoginInput } from "../lib/validation";
-import { authenticateAd } from "./ad.service";
+import { env } from "../config/env";
+import { logger } from "../lib/logger";
+import { authenticateAd, fetchAdUserState, getAdConfig, resolveRole } from "./ad.service";
 
 function normalizeEmail(email: string): string {
   return email.trim().toLowerCase();
@@ -55,9 +57,125 @@ function destroySession(req: Request): Promise<void> {
   });
 }
 
+/**
+ * Revalida periodicamente a sessão de um usuário do AD para refletir:
+ * - desativação/remoção da conta;
+ * - mudança de grupos → perfil;
+ * - DN/nome atualizados.
+ *
+ * Se o AD estiver indisponível, mantém a sessão (fail-open) para não derrubar
+ * todo o acesso por uma indisponibilidade externa; o evento fica no log.
+ */
+async function revalidateAdSessionUser(user: User): Promise<User | null> {
+  const config = await getAdConfig();
+  if (!config.enabled) return user;
+
+  const ttlMs = env.AD_SESSION_REVALIDATE_MINUTES * 60_000;
+  const lastSync = user.lastAdSyncAt?.getTime() ?? 0;
+  if (ttlMs > 0 && Date.now() - lastSync < ttlMs) return user;
+
+  try {
+    const state = await fetchAdUserState(user.adUsername || user.email, config);
+
+    if (!state.found || state.disabled) {
+      const activeAdmins = await prisma.user.count({ where: { role: "ADMIN", active: true } });
+      const keepLastAdmin = user.role === "ADMIN" && user.active && activeAdmins <= 1;
+
+      if (keepLastAdmin) {
+        await prisma.user.update({
+          where: { id: user.id },
+          data: { lastAdSyncAt: new Date() },
+        });
+        logger.warn(
+          { userId: user.id, email: user.email },
+          "Último administrador do AD desativado/removido; mantido ativo para evitar perda de acesso.",
+        );
+        return user;
+      }
+
+      await prisma.user.update({
+        where: { id: user.id },
+        data: { active: false, lastAdSyncAt: new Date() },
+      });
+      await prisma.auditLog
+        .create({
+          data: {
+            userId: user.id,
+            userEmail: user.email,
+            action: "AD_SESSION_DEACTIVATED",
+            entity: "User",
+            entityId: user.id,
+            details: { reason: state.found ? "disabled_in_ad" : "not_found_in_ad" },
+          },
+        })
+        .catch(() => undefined);
+      logger.warn(
+        { userId: user.id, email: user.email },
+        "Sessão encerrada: usuário ausente ou desativado no Active Directory.",
+      );
+      return null;
+    }
+
+    const rules = await prisma.adGroupRule.findMany({
+      orderBy: [{ priority: "desc" }, { groupName: "asc" }],
+    });
+    let role = resolveRole(state.groups, rules, config.defaultRole);
+
+    if (user.role === "ADMIN" && role !== "ADMIN") {
+      const activeAdmins = await prisma.user.count({ where: { role: "ADMIN", active: true } });
+      if (activeAdmins <= 1) role = "ADMIN";
+    }
+
+    const updated = await prisma.user.update({
+      where: { id: user.id },
+      data: {
+        name: state.displayName || user.name,
+        role,
+        adDn: state.dn || user.adDn,
+        lastAdSyncAt: new Date(),
+        active: true,
+      },
+    });
+
+    if (role !== user.role) {
+      await prisma.auditLog
+        .create({
+          data: {
+            userId: user.id,
+            userEmail: user.email,
+            action: "AD_SESSION_ROLE_UPDATED",
+            entity: "User",
+            entityId: user.id,
+            details: { from: user.role, to: role, groups: state.groups },
+          },
+        })
+        .catch(() => undefined);
+    }
+
+    return updated;
+  } catch (error) {
+    // Evita tentar o AD a cada requisição durante uma indisponibilidade.
+    await prisma.user
+      .update({ where: { id: user.id }, data: { lastAdSyncAt: new Date() } })
+      .catch(() => undefined);
+    logger.warn(
+      { err: error, userId: user.id, email: user.email },
+      "Falha ao revalidar a sessão no Active Directory; sessão mantida.",
+    );
+    return user;
+  }
+}
+
 export async function loadSessionUser(userId: string): Promise<SessionUser | null> {
   const user = await prisma.user.findUnique({ where: { id: userId } });
   if (!user || !user.active) return null;
+
+  if (user.authSource === "AD") {
+    const refreshed = await revalidateAdSessionUser(user);
+    if (!refreshed) return null;
+    return toSessionUser(refreshed);
+  }
+
   return toSessionUser(user);
 }
 
@@ -128,10 +246,10 @@ export async function login(
           });
           user.role = adRole;
         }
-      } else if (adResult.dn) {
+      } else {
         await prisma.user.update({
           where: { id: user.id },
-          data: { adDn: adResult.dn, lastAdSyncAt: new Date() },
+          data: { adDn: adResult.dn ?? user.adDn, lastAdSyncAt: new Date() },
         });
       }
     } catch (error) {

@@ -210,6 +210,15 @@ o equilíbrio do rodízio.
 Se aparecer `EHOSTUNREACH`, o servidor da aplicação não tem rota até o AD. Veja
 [Active Directory](ACTIVE-DIRECTORY.md#conectividade-de-rede).
 
+### Mudanças no AD
+
+- **Senha:** a nova senha vale no próximo login.
+- **Grupos:** o perfil é atualizado no próximo login/importação e, para sessões ativas, em até
+  `AD_SESSION_REVALIDATE_MINUTES` (padrão 5 min).
+- **Desativação:** novo login é bloqueado; sessões ativas caem na próxima revalidação; a importação
+  também desativa a conta local.
+- Se o AD ficar indisponível, as sessões existentes são mantidas e o erro é registrado.
+
 Ao salvar, as semanas automáticas futuras são recalculadas. Semanas passadas e ajustes manuais são
 preservados. O sistema valida a ordem completa antes de aceitar a configuração.
 

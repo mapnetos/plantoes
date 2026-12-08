@@ -17,7 +17,8 @@ técnico e permite ajustes manuais sem perder o histórico.
   24×7, comercial e estendido, com criação/edição de escalas próprias.
 - **Cadastro de feriados** por CSV (`data,dia_semana,feriado,tipo`) ou manual, com filtro por ano.
 - **Logo e paleta de cores configuráveis**, com presets e upload de imagem.
-- **Active Directory (LDAP)** opcional: importação de usuários, login pela rede e regras grupo → perfil.
+- **Active Directory (LDAP)** opcional: importação de usuários, login pela rede, regras grupo → perfil,
+  StartTLS/LDAP signing e revalidação de sessão para refletir grupos e desativação de contas.
 - Cadastro de usuários com perfis **Administrador**, **Editor** e **Visualizador**.
 - Auditoria de login, alterações de escala, técnicos, usuários, feriados, escalas e configurações.
 - Impressão colorida do mês, do ano e da escala.
@@ -215,7 +216,7 @@ Detalhes e recomendações em [docs/SEGURANCA.md](docs/SEGURANCA.md).
 
 ## Estado da validação
 
-A versão 1.1.3 foi validada com `lint`, `typecheck`, testes unitários (rodízio, calendário,
+A versão 1.1.4 foi validada com `lint`, `typecheck`, testes unitários (rodízio, calendário,
 feriados, escalas e regras de grupo), build e renderização de todas as views. O ambiente usado no
 desenvolvimento não tinha Docker nem PostgreSQL disponíveis; por isso a migração
 `20261209000000_branding_escalas_feriados_ad` deve ser aplicada e conferida no servidor/Coolify

@@ -172,6 +172,7 @@ RUN_SEED=true
 # AD_BIND_DN=lansoft\administrator
 # AD_BIND_PASSWORD=senha-da-conta-de-servico
 # AD_LOGIN_DOMAIN=lansoft.local
+# AD_SESSION_REVALIDATE_MINUTES=5
 ```
 
 > **Active Directory:** o container precisa alcançar o controlador de domínio na porta 389/636.

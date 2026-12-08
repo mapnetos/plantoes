@@ -33,37 +33,38 @@ O arquivo `.env` nunca deve ser versionado. O `.gitignore` já o ignora.
 
 ### Referência
 
-| Variável                                | Obrigatória | Descrição                                                       |
-| --------------------------------------- | ----------- | --------------------------------------------------------------- |
-| `NODE_ENV`                              | Sim         | `production` em produção.                                       |
-| `PORT`                                  | Não         | Porta interna da aplicação. Padrão `3000`.                      |
-| `APP_URL`                               | Sim         | URL pública sem barra final. Usada em links e `security.txt`.   |
-| `APP_NAME`                              | Não         | Nome curto do sistema. Padrão `Plantões`.                       |
-| `COMPANY_NAME`                          | Não         | Nome inicial da empresa (depois editável em Configurações).     |
-| `APP_TIMEZONE`                          | Não         | Fuso da operação. Padrão `America/Sao_Paulo`.                   |
-| `POSTGRES_DB`                           | Sim         | Nome do banco.                                                  |
-| `POSTGRES_USER`                         | Sim         | Usuário do banco.                                               |
-| `POSTGRES_PASSWORD`                     | Sim         | Senha forte do banco.                                           |
-| `DATABASE_URL`                          | Sim         | URL completa do PostgreSQL. No Compose, use o host `db`.        |
-| `SESSION_SECRET`                        | Sim         | Segredo aleatório com 32+ caracteres.                           |
-| `COOKIE_SECURE`                         | Recomendado | `true` em HTTPS; `false` apenas em HTTP local.                  |
-| `TRUST_PROXY`                           | Não         | Número de proxies confiáveis. Com Caddy, `1`.                   |
-| `LOG_LEVEL`                             | Não         | `fatal`, `error`, `warn`, `info`, `debug`, `trace` ou `silent`. |
-| `ADMIN_EMAIL`                           | Sim         | E-mail do administrador inicial.                                |
-| `ADMIN_PASSWORD`                        | Sim         | Senha inicial forte (mínimo 12 caracteres, letra e número).     |
-| `SEED_ANCHOR_DATE`                      | Não         | Segunda-feira âncora inicial. Padrão `2026-11-30`.              |
-| `SEED_TECH_1_NAME` … `SEED_TECH_4_NAME` | Não         | Nomes iniciais dos técnicos.                                    |
-| `SEED_SECTOR_A`, `SEED_SECTOR_B`        | Não         | Setores iniciais.                                               |
-| `APP_DOMAIN`                            | Sim (Caddy) | Domínio usado pelo Caddy. Em local, `localhost`.                |
-| `ACME_EMAIL`                            | Sim (Caddy) | E-mail para o certificado HTTPS.                                |
-| `RUN_SEED`                              | Não         | Executa o seed idempotente no start. Padrão `true`.             |
-| `AD_URL`                                | Não         | Bootstrap do LDAP (ex.: `ldap://192.168.254.200:389`).          |
-| `AD_BASE_DN`                            | Não         | Base DN para busca de usuários.                                 |
-| `AD_BIND_DN`                            | Não         | Conta de serviço para leitura do AD.                            |
-| `AD_BIND_PASSWORD`                      | Não         | Senha da conta de bind (criptografada no banco pelo seed).      |
-| `AD_LOGIN_DOMAIN`                       | Não         | Domínio para montar e-mails sem `mail`.                         |
-| `AD_USER_DN_TEMPLATE`                   | Não         | Template alternativo de DN do usuário.                          |
-| `AD_USER_FILTER`                        | Não         | Filtro LDAP de usuários.                                        |
+| Variável                                | Obrigatória | Descrição                                                          |
+| --------------------------------------- | ----------- | ------------------------------------------------------------------ |
+| `NODE_ENV`                              | Sim         | `production` em produção.                                          |
+| `PORT`                                  | Não         | Porta interna da aplicação. Padrão `3000`.                         |
+| `APP_URL`                               | Sim         | URL pública sem barra final. Usada em links e `security.txt`.      |
+| `APP_NAME`                              | Não         | Nome curto do sistema. Padrão `Plantões`.                          |
+| `COMPANY_NAME`                          | Não         | Nome inicial da empresa (depois editável em Configurações).        |
+| `APP_TIMEZONE`                          | Não         | Fuso da operação. Padrão `America/Sao_Paulo`.                      |
+| `POSTGRES_DB`                           | Sim         | Nome do banco.                                                     |
+| `POSTGRES_USER`                         | Sim         | Usuário do banco.                                                  |
+| `POSTGRES_PASSWORD`                     | Sim         | Senha forte do banco.                                              |
+| `DATABASE_URL`                          | Sim         | URL completa do PostgreSQL. No Compose, use o host `db`.           |
+| `SESSION_SECRET`                        | Sim         | Segredo aleatório com 32+ caracteres.                              |
+| `COOKIE_SECURE`                         | Recomendado | `true` em HTTPS; `false` apenas em HTTP local.                     |
+| `TRUST_PROXY`                           | Não         | Número de proxies confiáveis. Com Caddy, `1`.                      |
+| `LOG_LEVEL`                             | Não         | `fatal`, `error`, `warn`, `info`, `debug`, `trace` ou `silent`.    |
+| `ADMIN_EMAIL`                           | Sim         | E-mail do administrador inicial.                                   |
+| `ADMIN_PASSWORD`                        | Sim         | Senha inicial forte (mínimo 12 caracteres, letra e número).        |
+| `SEED_ANCHOR_DATE`                      | Não         | Segunda-feira âncora inicial. Padrão `2026-11-30`.                 |
+| `SEED_TECH_1_NAME` … `SEED_TECH_4_NAME` | Não         | Nomes iniciais dos técnicos.                                       |
+| `SEED_SECTOR_A`, `SEED_SECTOR_B`        | Não         | Setores iniciais.                                                  |
+| `APP_DOMAIN`                            | Sim (Caddy) | Domínio usado pelo Caddy. Em local, `localhost`.                   |
+| `ACME_EMAIL`                            | Sim (Caddy) | E-mail para o certificado HTTPS.                                   |
+| `RUN_SEED`                              | Não         | Executa o seed idempotente no start. Padrão `true`.                |
+| `AD_URL`                                | Não         | Bootstrap do LDAP (ex.: `ldap://192.168.254.200:389`).             |
+| `AD_BASE_DN`                            | Não         | Base DN para busca de usuários.                                    |
+| `AD_BIND_DN`                            | Não         | Conta de serviço para leitura do AD.                               |
+| `AD_BIND_PASSWORD`                      | Não         | Senha da conta de bind (criptografada no banco pelo seed).         |
+| `AD_LOGIN_DOMAIN`                       | Não         | Domínio para montar e-mails sem `mail`.                            |
+| `AD_USER_DN_TEMPLATE`                   | Não         | Template alternativo de DN do usuário.                             |
+| `AD_USER_FILTER`                        | Não         | Filtro LDAP de usuários.                                           |
+| `AD_SESSION_REVALIDATE_MINUTES`         | Não         | Revalida sessão AD (grupos/desativação). Padrão `5`; `0` = sempre. |
 
 > A senha do banco precisa estar codificada na URL. Se ela contiver `@`, `:`, `/`, `?`, `#` ou
 > `%`, use caracteres seguros ou codifique com `encodeURIComponent`.

@@ -20,6 +20,7 @@ export interface AdConfig {
 export interface AdImportResult {
   created: number;
   updated: number;
+  deactivated: number;
   skipped: number;
   warnings: string[];
 }
@@ -229,7 +230,13 @@ export async function importAdUsers(configOverride?: AdConfig): Promise<AdImport
     orderBy: [{ priority: "desc" }, { groupName: "asc" }],
   });
   const client = createClient(config);
-  const result: AdImportResult = { created: 0, updated: 0, skipped: 0, warnings: [] };
+  const result: AdImportResult = {
+    created: 0,
+    updated: 0,
+    deactivated: 0,
+    skipped: 0,
+    warnings: [],
+  };
 
   try {
     await startTlsIfNeeded(client, config);
@@ -254,12 +261,6 @@ export async function importAdUsers(configOverride?: AdConfig): Promise<AdImport
     const activeAdmins = await prisma.user.count({ where: { role: "ADMIN", active: true } });
 
     for (const entry of search.searchEntries) {
-      const accountControl = Number(firstEntryValue(entry, "userAccountControl") || 0);
-      if ((accountControl & 2) === 2) {
-        result.skipped += 1;
-        continue;
-      }
-
       const username = firstEntryValue(entry, "sAMAccountName").trim();
       if (!username) {
         result.skipped += 1;
@@ -277,19 +278,32 @@ export async function importAdUsers(configOverride?: AdConfig): Promise<AdImport
         continue;
       }
 
-      const displayName =
-        firstEntryValue(entry, "displayName").trim() ||
-        firstEntryValue(entry, "cn").trim() ||
-        username;
-      const dn = entry.dn || firstEntryValue(entry, "distinguishedName");
-      const groups = entryValues(entry, "memberOf").map(groupNameFromDn);
-      const mappedRole = resolveRole(groups, rules, config.defaultRole);
-
       const existing = await prisma.user.findFirst({
         where: {
           OR: [{ adUsername: { equals: username, mode: "insensitive" } }, { email }],
         },
       });
+
+      const accountControl = Number(firstEntryValue(entry, "userAccountControl") || 0);
+      if ((accountControl & 2) === 2) {
+        if (existing && existing.authSource === "AD" && existing.active) {
+          if (existing.role === "ADMIN" && activeAdmins <= 1) {
+            result.skipped += 1;
+            result.warnings.push(
+              `O último administrador ativo (${username}) está desativado no AD, mas foi mantido para evitar perda de acesso.`,
+            );
+          } else {
+            await prisma.user.update({
+              where: { id: existing.id },
+              data: { active: false, lastAdSyncAt: new Date() },
+            });
+            result.deactivated += 1;
+          }
+        } else {
+          result.skipped += 1;
+        }
+        continue;
+      }
 
       if (existing && existing.authSource === "LOCAL") {
         result.skipped += 1;
@@ -298,6 +312,14 @@ export async function importAdUsers(configOverride?: AdConfig): Promise<AdImport
         );
         continue;
       }
+
+      const displayName =
+        firstEntryValue(entry, "displayName").trim() ||
+        firstEntryValue(entry, "cn").trim() ||
+        username;
+      const dn = entry.dn || firstEntryValue(entry, "distinguishedName");
+      const groups = entryValues(entry, "memberOf").map(groupNameFromDn);
+      const mappedRole = resolveRole(groups, rules, config.defaultRole);
 
       let role = mappedRole;
       if (existing?.role === "ADMIN" && role !== "ADMIN" && existing.active && activeAdmins <= 1) {
@@ -353,6 +375,90 @@ export async function importAdUsers(configOverride?: AdConfig): Promise<AdImport
     return result;
   } catch (error) {
     throw friendlyAdError(error, "importar usuários");
+  } finally {
+    await safeUnbind(client);
+  }
+}
+
+export interface AdUserState {
+  found: boolean;
+  disabled: boolean;
+  dn: string;
+  username: string;
+  displayName: string;
+  mail: string;
+  groups: string[];
+}
+
+/**
+ * Consulta o estado atual de um usuário no AD sem validar a senha dele.
+ * Usado para revalidar sessões e refletir grupos/desativação sem novo login.
+ */
+export async function fetchAdUserState(
+  loginOrUsername: string,
+  configOverride?: AdConfig,
+): Promise<AdUserState> {
+  const config = configOverride ?? (await getAdConfig());
+  if (!config.bindDn || !config.bindPassword || !config.baseDn) {
+    throw new AppError(
+      "A integração com o Active Directory não está configurada para revalidar usuários.",
+      422,
+      "AD_NOT_CONFIGURED",
+    );
+  }
+
+  const raw = loginOrUsername.trim();
+  const username = stripDomain(raw);
+  const client = createClient(config);
+
+  try {
+    await startTlsIfNeeded(client, config);
+    await client.bind(config.bindDn, config.bindPassword);
+
+    const filter = `(&(objectCategory=person)(objectClass=user)(|(sAMAccountName=${escapeLdapFilter(username)})(userPrincipalName=${escapeLdapFilter(raw)})(mail=${escapeLdapFilter(raw)})))`;
+    const search = await client.search(config.baseDn, {
+      scope: "sub",
+      filter,
+      attributes: [
+        "displayName",
+        "cn",
+        "mail",
+        "sAMAccountName",
+        "distinguishedName",
+        "memberOf",
+        "userAccountControl",
+      ],
+      sizeLimit: 1,
+    });
+
+    const entry = search.searchEntries[0];
+    if (!entry) {
+      return {
+        found: false,
+        disabled: false,
+        dn: "",
+        username,
+        displayName: "",
+        mail: "",
+        groups: [],
+      };
+    }
+
+    const accountControl = Number(firstEntryValue(entry, "userAccountControl") || 0);
+    return {
+      found: true,
+      disabled: (accountControl & 2) === 2,
+      dn: entry.dn || firstEntryValue(entry, "distinguishedName"),
+      username: firstEntryValue(entry, "sAMAccountName").trim() || username,
+      displayName:
+        firstEntryValue(entry, "displayName").trim() ||
+        firstEntryValue(entry, "cn").trim() ||
+        username,
+      mail: firstEntryValue(entry, "mail").trim() || "",
+      groups: entryValues(entry, "memberOf").map(groupNameFromDn),
+    };
+  } catch (error) {
+    throw friendlyAdError(error, "consultar usuário");
   } finally {
     await safeUnbind(client);
   }

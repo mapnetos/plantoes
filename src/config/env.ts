@@ -41,6 +41,7 @@ const envSchema = z.object({
   AD_USER_DN_TEMPLATE: z.string().trim().optional(),
   AD_LOGIN_DOMAIN: z.string().trim().optional(),
   AD_USER_FILTER: z.string().trim().optional(),
+  AD_SESSION_REVALIDATE_MINUTES: z.coerce.number().int().min(0).max(1440).default(5),
 });
 
 export type AppEnv = z.infer<typeof envSchema>;

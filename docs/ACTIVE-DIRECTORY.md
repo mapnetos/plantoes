@@ -96,6 +96,8 @@ O seed já cria essas duas regras.
 - A comparação ignora acentos e maiúsculas/minúsculas (`n1_sustentação` casa com `n1_sustentacao`).
 - A regra de **maior prioridade** vence. Em empate, o perfil mais permissivo vence.
 - Regras inativas são ignoradas.
+- **Grupos aninhados não são expandidos**: a regra deve usar um grupo que apareça diretamente em
+  `memberOf` do usuário (ou o grupo deve ser atribuído diretamente).
 - É possível adicionar, atualizar e excluir regras pela interface.
 
 ## Testar conexão e importar
@@ -141,6 +143,35 @@ Fluxo:
 4. Cria a sessão e registra auditoria.
 
 Falhas de senha seguem o mesmo bloqueio de conta local (5 tentativas / 15 minutos).
+
+## Ciclo de vida: senha, grupos e desativação
+
+| Mudança no AD                | O que acontece no sistema                                                                  |
+| ---------------------------- | ------------------------------------------------------------------------------------------ |
+| **Senha alterada**           | O próximo login usa a nova senha automaticamente. A senha nunca é armazenada localmente.   |
+| **Grupos alterados**         | O perfil é recalculado no próximo login **ou** na importação. Com a revalidação de sessão, |
+|                              | a mudança também é aplicada em até `AD_SESSION_REVALIDATE_MINUTES` (padrão 5 min).         |
+| **Conta desativada**         | Novo login é bloqueado imediatamente. Sessões ativas são encerradas na próxima revalidação |
+|                              | (padrão em até 5 min) e a importação marca a conta local como inativa.                     |
+| **Conta removida/renomeada** | A revalidação não encontra o usuário e desativa a conta local; o login fica bloqueado.     |
+| **AD indisponível**          | A sessão é mantida (fail-open) e o erro vai para o log; nova autenticação falha de forma   |
+|                              | explícita. Isso evita derrubar todos os usuários por indisponibilidade da rede.            |
+
+Detalhes:
+
+- A revalidação usa a conta de bind (sem precisar da senha do usuário) e atualiza
+  `User.role`, `adDn`, nome e `lastAdSyncAt`.
+- O intervalo é configurável por `AD_SESSION_REVALIDATE_MINUTES`; `0` revalida em toda requisição.
+- O último administrador ativo não é desativado/rebaixado automaticamente, para evitar perda total
+  de acesso. O evento é registrado no log.
+- A importação desativa contas locais de usuários que estão desativados no AD.
+- Se uma conta for **reativada no AD**, clique em **Importar usuários** (ou reative a conta em
+  **Usuários**) para liberar o acesso novamente.
+- **Troca de senha não encerra sessões já abertas.** O AD não notifica o sistema sobre a troca; se
+  for necessário revogar sessões após troca de senha, isso deve ser feito por uma política de
+  sessão mais curta ou desativação/reativação da conta.
+- Desativações por revalidação e mudanças de perfil geram registros de auditoria
+  (`AD_SESSION_DEACTIVATED`, `AD_SESSION_ROLE_UPDATED`).
 
 ## Segurança
 

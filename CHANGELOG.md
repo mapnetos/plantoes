@@ -4,6 +4,22 @@ Todas as mudanças relevantes do projeto são registradas aqui.
 O formato segue [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/) e o projeto usa
 [Versionamento Semântico](https://semver.org/lang/pt-BR/).
 
+## [1.1.4] - 2026-12-09
+
+### Adicionado
+
+- **Revalidação de sessão AD** a cada `AD_SESSION_REVALIDATE_MINUTES` (padrão 5 min): atualiza
+  perfil por grupos, nome/DN, e encerra a sessão se a conta for desativada ou removida no AD.
+- Importação do AD agora **desativa contas locais** de usuários desativados no diretório.
+- Contagem de contas desativadas no resultado da importação e na auditoria.
+- Proteção do último administrador também na revalidação/importação.
+- Revalidação usa fail-open quando o AD está indisponível: mantém a sessão e registra o erro no log.
+
+### Documentado
+
+- Ciclo de vida de senha, grupos, desativação e indisponibilidade do AD.
+- Nova variável `AD_SESSION_REVALIDATE_MINUTES`.
+
 ## [1.1.3] - 2026-12-09
 
 ### Corrigido
