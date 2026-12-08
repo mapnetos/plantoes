@@ -164,6 +164,25 @@ npm run prisma:migrate       # cria/aplica migração em desenvolvimento
 npm run prisma:deploy        # aplica migrações em produção
 ```
 
+## Tamanho local do projeto
+
+O diretório local pode chegar a ~400 MB, mas **quase tudo é `node_modules`** (dependências de
+desenvolvimento). Ele já está no `.gitignore` e não vai para o repositório. `dist/` também é ignorado
+e gerado pelo build. Para liberar espaço quando não estiver desenvolvendo:
+
+```bash
+rm -rf node_modules dist
+```
+
+Para restaurar depois:
+
+```bash
+npm ci
+npm run build
+```
+
+Não há arquivos de instalação ou binários versionados no projeto.
+
 ## Documentação
 
 - [Arquitetura](docs/ARQUITETURA.md)
@@ -196,7 +215,7 @@ Detalhes e recomendações em [docs/SEGURANCA.md](docs/SEGURANCA.md).
 
 ## Estado da validação
 
-A versão 1.1.1 foi validada com `lint`, `typecheck`, testes unitários (rodízio, calendário,
+A versão 1.1.2 foi validada com `lint`, `typecheck`, testes unitários (rodízio, calendário,
 feriados, escalas e regras de grupo), build e renderização de todas as views. O ambiente usado no
 desenvolvimento não tinha Docker nem PostgreSQL disponíveis; por isso a migração
 `20261209000000_branding_escalas_feriados_ad` deve ser aplicada e conferida no servidor/Coolify

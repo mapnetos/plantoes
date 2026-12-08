@@ -1,6 +1,6 @@
 {
   "name": "plantoes",
-  "version": "1.1.1",
+  "version": "1.1.2",
   "private": true,
   "description": "Sistema web de gestão de plantões semanais, com calendário mensal/anual e rodízio por técnico.",
   "license": "UNLICENSED",

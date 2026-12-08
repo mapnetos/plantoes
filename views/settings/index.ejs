@@ -280,7 +280,7 @@
   <% } %>
 
   <div class="settings-section-body">
-    <form method="post" action="/configuracoes/ad" class="form-grid">
+    <form id="ad-settings-form" method="post" action="/configuracoes/ad" class="form-grid">
       <input type="hidden" name="_csrf" value="<%= csrfToken %>" />
 
       <div class="field field--span2 field--check">
@@ -351,21 +351,15 @@
     </form>
 
     <div class="ad-actions">
-      <form method="post" action="/configuracoes/ad/testar">
-        <input type="hidden" name="_csrf" value="<%= csrfToken %>" />
-        <button class="btn btn-light" type="submit">
-          <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M20 12a8 8 0 1 1-2.3-5.7M20 4v5h-5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
-          Testar conexão
-        </button>
-      </form>
-      <form method="post" action="/configuracoes/ad/importar" data-confirm="Importar/atualizar usuários do Active Directory agora?">
-        <input type="hidden" name="_csrf" value="<%= csrfToken %>" />
-        <button class="btn btn-dark" type="submit">
-          <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M12 4v11m0 0 4-4m-4 4-4-4M4 19h16" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
-          Importar usuários
-        </button>
-      </form>
-      <span class="muted">Salve a configuração antes de testar ou importar.</span>
+      <button class="btn btn-light" type="submit" form="ad-settings-form" formaction="/configuracoes/ad/testar" formmethod="post" formnovalidate>
+        <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M20 12a8 8 0 1 1-2.3-5.7M20 4v5h-5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        Testar conexão
+      </button>
+      <button class="btn btn-dark" type="submit" form="ad-settings-form" formaction="/configuracoes/ad/importar" formmethod="post" formnovalidate data-confirm="Importar/atualizar usuários do Active Directory agora?">
+        <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M12 4v11m0 0 4-4m-4 4-4-4M4 19h16" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        Importar usuários
+      </button>
+      <span class="muted">Testar/importar usa os campos acima no mesmo envio, sem precisar salvar antes.</span>
     </div>
 
     <div class="ad-rules">

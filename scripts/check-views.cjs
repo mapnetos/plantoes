@@ -197,7 +197,7 @@ const brandingPalette = {
 const common = {
   appName: "Plantões",
   companyName: "Empresa Exemplo",
-  appVersion: "1.1.1",
+  appVersion: "1.1.2",
   branding,
   brandingPalette,
   brandPresets: [

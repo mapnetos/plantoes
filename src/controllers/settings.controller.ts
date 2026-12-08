@@ -4,7 +4,7 @@ import { env } from "../config/env";
 import { recordAudit } from "../lib/audit";
 import { AppError } from "../lib/errors";
 import { setFlash } from "../lib/flash";
-import { encryptSecret } from "../lib/secrets";
+import { decryptSecret, encryptSecret } from "../lib/secrets";
 import {
   adGroupRuleSchema,
   adSettingsSchema,
@@ -23,7 +23,12 @@ import { validateRotation } from "../services/rotation.service";
 import { startOfWeekISO, todayISO } from "../lib/dates";
 import { regenerateFutureRotation } from "../services/schedule.service";
 import { listSchedules } from "../services/workSchedule.service";
-import { importAdUsers, listAdGroupRules, testAdConnection } from "../services/ad.service";
+import {
+  importAdUsers,
+  listAdGroupRules,
+  testAdConnection,
+  type AdConfig,
+} from "../services/ad.service";
 import { formCheckbox, formString } from "./helpers";
 
 interface SettingsFormValues {
@@ -111,6 +116,43 @@ function adValuesFromSettings(settings: Settings | null): AdFormValues {
     adUserFilter: settings?.adUserFilter ?? env.AD_USER_FILTER ?? "",
     adDefaultRole: settings?.adDefaultRole ?? "VIEWER",
     hasBindPassword: Boolean(settings?.adBindPasswordEnc || env.AD_BIND_PASSWORD),
+  };
+}
+
+/**
+ * Monta a configuração do AD a partir dos campos do formulário, sem persistir.
+ * Permite testar/importar com os valores digitados mesmo antes de salvar.
+ */
+async function adConfigFromBody(body: Record<string, unknown>): Promise<AdConfig> {
+  const parsed = adSettingsSchema.safeParse(body);
+  if (!parsed.success) {
+    throw new AppError(
+      Object.values(formatZodErrors(parsed.error))[0] ?? "Revise os dados do Active Directory.",
+      422,
+      "INVALID_AD_SETTINGS",
+    );
+  }
+
+  const existing = await ensureSettings();
+  const bindPassword =
+    parsed.data.adBindPassword ||
+    decryptSecret(existing?.adBindPasswordEnc) ||
+    env.AD_BIND_PASSWORD ||
+    "";
+
+  return {
+    enabled: parsed.data.adEnabled,
+    url: parsed.data.adUrl ?? "",
+    baseDn: parsed.data.adBaseDn ?? "",
+    bindDn: parsed.data.adBindDn ?? "",
+    bindPassword,
+    userDnTemplate: parsed.data.adUserDnTemplate ?? "",
+    loginDomain: parsed.data.adLoginDomain ?? "",
+    userFilter:
+      parsed.data.adUserFilter ??
+      env.AD_USER_FILTER ??
+      "(&(objectCategory=person)(objectClass=user))",
+    defaultRole: parsed.data.adDefaultRole,
   };
 }
 
@@ -285,7 +327,8 @@ export async function updateAd(req: Request, res: Response): Promise<void> {
 
 export async function testAd(req: Request, res: Response): Promise<void> {
   try {
-    const result = await testAdConnection();
+    const config = await adConfigFromBody(req.body);
+    const result = await testAdConnection(config);
     setFlash(req, "success", result.message);
   } catch (error) {
     setFlash(
@@ -299,7 +342,8 @@ export async function testAd(req: Request, res: Response): Promise<void> {
 
 export async function importAd(req: Request, res: Response): Promise<void> {
   try {
-    const result = await importAdUsers();
+    const config = await adConfigFromBody(req.body);
+    const result = await importAdUsers(config);
     const warning = result.warnings.slice(0, 3).join(" ");
     setFlash(
       req,

@@ -122,6 +122,19 @@ npx prisma migrate diff \
 - Índices para colunas de busca/filtro.
 - Use transações quando várias escritas dependem entre si.
 
+## Tamanho e limpeza
+
+`node_modules/` ocupa aproximadamente **400 MB** e é a maior parte do diretório local. Ele é
+ignorado pelo Git e pode ser removido quando não estiver desenvolvendo:
+
+```bash
+rm -rf node_modules dist
+npm ci
+npm run build
+```
+
+Não há binários ou arquivos de instalação versionados. `.git` e `dist` são pequenos.
+
 ## Testes
 
 - `tests/rotation.test.ts` cobre rodízio, validação de setores e matriz do calendário (domingo–sábado).

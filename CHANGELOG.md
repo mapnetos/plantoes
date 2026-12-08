@@ -4,6 +4,23 @@ Todas as mudanças relevantes do projeto são registradas aqui.
 O formato segue [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/) e o projeto usa
 [Versionamento Semântico](https://semver.org/lang/pt-BR/).
 
+## [1.1.2] - 2026-12-09
+
+### Corrigido
+
+- **Testar conexão/importar do Active Directory** agora usam os valores preenchidos no
+  formulário no mesmo envio, sem exigir que a configuração seja salva antes. A senha em branco
+  continua reaproveitando a senha salva/ambiente.
+- Mensagens de erro de rede do AD agora são exibidas de forma explícita, incluindo
+  `EHOSTUNREACH`/timeout.
+
+### Documentado
+
+- Requisitos de conectividade entre o servidor da aplicação e o controlador de domínio.
+- Diagnóstico de `EHOSTUNREACH`, `ETIMEDOUT` e `AD_NOT_CONFIGURED`.
+- Orientação sobre Base DN, bind, teste e importação.
+- Tamanho local do projeto (`node_modules` ~400 MB, ignorado pelo Git e recriável com `npm ci`).
+
 ## [1.1.1] - 2026-12-09
 
 ### Corrigido

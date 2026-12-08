@@ -176,7 +176,9 @@ RUN_SEED=true
 
 > **Active Directory:** o container precisa alcançar o controlador de domínio na porta 389/636.
 > Prefira configurar pela interface em **Configurações → Active Directory**, onde é possível testar
-> a conexão e importar os usuários. Detalhes em [ACTIVE-DIRECTORY.md](ACTIVE-DIRECTORY.md).
+> a conexão e importar os usuários. Se o teste retornar `EHOSTUNREACH`, o servidor do Coolify não
+> tem rota até o IP privado do AD; configure VPN/rota/firewall ou use um endpoint LDAPS acessível.
+> Detalhes em [ACTIVE-DIRECTORY.md](ACTIVE-DIRECTORY.md#conectividade-de-rede).
 
 ### O que cada grupo faz
 

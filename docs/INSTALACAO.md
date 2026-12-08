@@ -84,6 +84,9 @@ A integração é opcional. Configure preferencialmente pela interface em
 
 A aplicação precisa alcançar o controlador de domínio na porta 389 ou 636. O container não usa
 `host.docker.internal` por padrão; informe o IP/hostname acessível a partir da rede Docker.
+Se o teste retornar `EHOSTUNREACH`, não há rota entre o servidor da aplicação e o AD: configure
+VPN/rota/firewall ou execute a aplicação na mesma rede do domínio. Detalhes em
+[ACTIVE-DIRECTORY.md](ACTIVE-DIRECTORY.md#conectividade-de-rede).
 
 ## Produção com Docker
 

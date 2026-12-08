@@ -72,11 +72,17 @@ O seed já cria essas duas regras.
 - Regras inativas são ignoradas.
 - É possível adicionar, atualizar e excluir regras pela interface.
 
-## Importação
+## Testar conexão e importar
 
-1. Salve a configuração.
+1. Preencha URL, Base DN, usuário/senha de bind e domínio.
 2. Clique em **Testar conexão**.
 3. Clique em **Importar usuários**.
+
+Os botões enviam os campos do formulário no mesmo POST. **Não é obrigatório salvar antes**; a
+configuração só é persistida quando você clica em **Salvar Active Directory**. Se o campo de senha
+estiver em branco, o sistema reutiliza a senha já salva (ou a variável `AD_BIND_PASSWORD`).
+
+O resultado aparece no topo da página e permanece visível mesmo com o salto para a seção de AD.
 
 A importação:
 
@@ -114,21 +120,58 @@ Falhas de senha seguem o mesmo bloqueio de conta local (5 tentativas / 15 minuto
 
 - A senha de bind é criptografada com **AES-256-GCM** e chave derivada de `SESSION_SECRET`.
 - Trocar `SESSION_SECRET` invalida a senha salva; informe novamente na interface.
+- Nunca versione a senha no Git. Se ela foi compartilhada por chat/e-mail, considere rotacioná-la
+  depois da configuração.
 - A senha do usuário nunca é armazenada.
 - Em `ldaps://`, o cliente aceita certificados internos. Para produção rígida, prefira uma CA
   interna confiável.
 - O sistema não faz _auto-provisionamento_: é preciso importar usuários antes do login.
 
+## Conectividade de rede
+
+O erro mais comum é o servidor da aplicação não ter rota até o controlador de domínio:
+
+```text
+Falha ao conectar no Active Directory: connect EHOSTUNREACH 192.168.254.111:389
+```
+
+Isso **não é erro de senha**: o pacote nem chegou ao AD. O Coolify normalmente roda em um servidor
+público/VPS, e `192.168.254.111` é um endereço privado da rede interna. Credenciais corretas não
+resolvem isso; é necessário:
+
+- executar a aplicação em um servidor dentro da mesma rede/VLAN do AD;
+- estabelecer VPN site-to-site ou túnel entre o servidor da aplicação e a rede `192.168.254.0/24`;
+- liberar a rota/firewall entre o container e o AD nas portas 389/636;
+- ou publicar um endpoint LDAPS seguro acessível pelo servidor (evite expor LDAP sem TLS).
+
+Valide a partir do **servidor/container** onde a aplicação roda:
+
+```bash
+# Linux
+nc -vz 192.168.254.111 389
+# ou
+timeout 5 bash -c '</dev/tcp/192.168.254.111/389' && echo ok
+```
+
+```powershell
+# Windows (host)
+Test-NetConnection 192.168.254.111 -Port 389
+```
+
+Se o host alcança mas o container não, o problema está no roteamento/NAT da rede Docker do Coolify.
+
 ## Diagnóstico
 
-| Sintoma                      | Causa provável / solução                                                    |
-| ---------------------------- | --------------------------------------------------------------------------- |
-| `AD_NOT_CONFIGURED`          | URL, Base DN, bind ou senha ausentes. Salve a configuração antes de testar. |
-| `AD_ERROR` / timeout         | Firewall, porta errada, controlador indisponível ou bind inválido.          |
-| `INVALID_CREDENTIALS`        | Senha do usuário errada ou conta não encontrada pelo filtro/Base DN.        |
-| `AD_DISABLED`                | Marque **Habilitar autenticação e importação** e salve.                     |
-| Importação sem usuários      | Revise a Base DN, o filtro e permissões da conta de bind.                   |
-| Usuário importado sem e-mail | Preencha `mail` no AD ou configure o **Domínio de login**.                  |
-| Grupo não aplicado           | Confira o nome do grupo, a prioridade e se a regra está ativa.              |
+| Sintoma                      | Causa provável / solução                                                        |
+| ---------------------------- | ------------------------------------------------------------------------------- |
+| `EHOSTUNREACH`               | Sem rota da aplicação até o IP do AD. Veja “Conectividade de rede”.             |
+| `ETIMEDOUT` / `AD_ERROR`     | Firewall, porta errada, controlador indisponível ou bind inválido.              |
+| `AD_NOT_CONFIGURED`          | URL, Base DN, bind ou senha ausentes. Teste/importe novamente após preencher.   |
+| `INVALID_CREDENTIALS`        | Senha do usuário errada ou conta não encontrada pelo filtro/Base DN.            |
+| `AD_DISABLED`                | Marque **Habilitar autenticação e importação** e salve.                         |
+| Importação sem usuários      | Revise a Base DN, o filtro e permissões da conta de bind.                       |
+| Usuário importado sem e-mail | Preencha `mail` no AD ou configure o **Domínio de login**.                      |
+| Grupo não aplicado           | Confira o nome do grupo, a prioridade e se a regra está ativa.                  |
+| Base DN em branco            | Preencha, por exemplo, `DC=lansoft,DC=local`; sem ela a importação é bloqueada. |
 
 Os testes de conexão/importação ficam registrados na auditoria (`AD_*`).

@@ -200,11 +200,14 @@ o equilíbrio do rodízio.
 1. Marque **Habilitar autenticação e importação via Active Directory**.
 2. Informe URL (`ldap://192.168.254.111:389`), Base DN, usuário e senha de bind.
 3. Ajuste domínio de login, filtro e perfil padrão se necessário.
-4. Salve, clique em **Testar conexão** e depois em **Importar usuários**.
-5. Cadastre regras **grupo do AD → perfil**; a prioridade mais alta vence.
-6. Use **Tornar padrão**/excluir regras conforme necessário.
+4. Clique em **Testar conexão** e depois em **Importar usuários** (os botões usam os campos
+   digitados; não precisam salvar antes).
+5. Se tudo estiver correto, clique em **Salvar Active Directory**.
+6. Cadastre regras **grupo do AD → perfil**; a prioridade mais alta vence.
+7. Use **Tornar padrão**/excluir regras conforme necessário.
 
-Detalhes em [Active Directory](ACTIVE-DIRECTORY.md).
+Se aparecer `EHOSTUNREACH`, o servidor da aplicação não tem rota até o AD. Veja
+[Active Directory](ACTIVE-DIRECTORY.md#conectividade-de-rede).
 
 Ao salvar, as semanas automáticas futuras são recalculadas. Semanas passadas e ajustes manuais são
 preservados. O sistema valida a ordem completa antes de aceitar a configuração.

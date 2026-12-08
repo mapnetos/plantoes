@@ -161,8 +161,10 @@ function friendlyAdError(error: unknown, action: string): AppError {
   return new AppError(`Falha ao ${action} no Active Directory: ${message}`, 502, "AD_ERROR");
 }
 
-export async function testAdConnection(): Promise<{ ok: true; message: string }> {
-  const config = await getAdConfig();
+export async function testAdConnection(
+  configOverride?: AdConfig,
+): Promise<{ ok: true; message: string }> {
+  const config = configOverride ?? (await getAdConfig());
   if (!config.bindDn || !config.bindPassword) {
     throw new AppError(
       "Informe o usuário e a senha de bind do Active Directory.",
@@ -194,8 +196,8 @@ export async function testAdConnection(): Promise<{ ok: true; message: string }>
   }
 }
 
-export async function importAdUsers(): Promise<AdImportResult> {
-  const config = await getAdConfig();
+export async function importAdUsers(configOverride?: AdConfig): Promise<AdImportResult> {
+  const config = configOverride ?? (await getAdConfig());
   if (!config.bindDn || !config.bindPassword) {
     throw new AppError(
       "Informe o usuário e a senha de bind do Active Directory antes de importar.",
