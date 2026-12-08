@@ -4,6 +4,15 @@ Todas as mudanças relevantes do projeto são registradas aqui.
 O formato segue [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/) e o projeto usa
 [Versionamento Semântico](https://semver.org/lang/pt-BR/).
 
+## [1.0.1] - 2026-12-08
+
+### Corrigido
+
+- Login recusado com `403 CSRF_ORIGIN` no Chrome/Edge. A política `Referrer-Policy: no-referrer`
+  fazia o navegador enviar `Origin: null` em POSTs de formulário same-origin. A política passou a
+  ser `same-origin`; o `origin` agora é preservado e o token CSRF continua obrigatório.
+- Verificação de renderização das views agora falha se o meta `referrer` voltar para `no-referrer`.
+
 ## [1.0.0] - 2026-12-08
 
 ### Adicionado

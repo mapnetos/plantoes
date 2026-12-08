@@ -8,6 +8,12 @@ import { AppError } from "../lib/errors";
 const UNSAFE_METHODS = new Set(["POST", "PUT", "PATCH", "DELETE"]);
 
 /**
+ * "same-origin" evita que o Chrome envie "Origin: null" em POSTs de formulário
+ * (comportamento observado com "no-referrer"), sem vazar caminhos para outros sites.
+ */
+export const REFERRER_POLICY = "same-origin";
+
+/**
  * Gera um nonce por requisição para permitir apenas os scripts legítimos da aplicação.
  * Estilos inline são permitidos porque as cores dos técnicos são dinâmicas.
  */
@@ -38,7 +44,7 @@ export const helmetMiddleware = helmet({
   crossOriginEmbedderPolicy: false,
   crossOriginOpenerPolicy: { policy: "same-origin" },
   crossOriginResourcePolicy: { policy: "same-origin" },
-  referrerPolicy: { policy: "no-referrer" },
+  referrerPolicy: { policy: REFERRER_POLICY },
   hsts: isProduction ? { maxAge: 15_552_000, includeSubDomains: true, preload: false } : false,
 });
 

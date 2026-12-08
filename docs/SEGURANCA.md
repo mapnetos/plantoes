@@ -19,7 +19,7 @@ Aplicados via Helmet:
 | `Content-Security-Policy`      | `default-src 'self'`, script por **nonce**, `frame-ancestors 'none'`, `object-src 'none'`. |
 | `Strict-Transport-Security`    | `max-age=15552000; includeSubDomains` (somente produção).                                  |
 | `X-Content-Type-Options`       | `nosniff`.                                                                                 |
-| `Referrer-Policy`              | `no-referrer`.                                                                             |
+| `Referrer-Policy`              | `same-origin` (não vaza caminhos para outros sites e preserva o `Origin` em formulários).  |
 | `Cross-Origin-Opener-Policy`   | `same-origin`.                                                                             |
 | `Cross-Origin-Resource-Policy` | `same-origin`.                                                                             |
 | `Permissions-Policy`           | Desabilita câmera, microfone, geolocalização, pagamento, USB etc.                          |
@@ -32,12 +32,18 @@ nonce gerado por requisição.
 
 Proteção em duas camadas (`src/middleware/security.ts`):
 
-1. **Origem**: se `Origin` existir, precisa bater com o `Host`.
+1. **Origem**: se `Origin` existir, precisa bater com o `Host`. `Origin: null` é recusado.
 2. **Fetch Metadata**: `Sec-Fetch-Site` deve ser `same-origin`, `same-site` ou `none`.
 3. **Token sincronizador**: todo método de escrita exige `_csrf` igual ao token da sessão,
    comparado em tempo constante.
 
 O token é regenerado no login (sessão recriada).
+
+> **Por que `Referrer-Policy: same-origin` e não `no-referrer`?** O Chrome envia
+> `Origin: null` em POSTs de formulário quando a página usa `no-referrer`, mesmo sendo
+> same-origin. Isso fazia o login ser recusado com `CSRF_ORIGIN`. `same-origin` mantém o
+> `Origin` correto e continua sem enviar referenciador para outros domínios. Ausência de
+> `Origin` (alguns navegadores) é aceita e o token CSRF continua obrigatório.
 
 ## Sessões
 

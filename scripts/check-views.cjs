@@ -365,6 +365,15 @@ async function renderPage(file, data) {
   return ejs.renderFile(path.join(views, file), { ...common, ...data }, { root: views });
 }
 
+function assertReferrerPolicy(html, label) {
+  if (!html.includes('name="referrer" content="same-origin"')) {
+    throw new Error(`${label}: meta referrer deve ser "same-origin".`);
+  }
+  if (html.includes("no-referrer")) {
+    throw new Error(`${label}: meta referrer não pode ser "no-referrer".`);
+  }
+}
+
 async function main() {
   for (const [file, data] of pages) {
     const body = await renderPage(file, data);
@@ -382,19 +391,21 @@ async function main() {
     },
     { root: views },
   );
-  await ejs.renderFile(
+  const authLayout = await ejs.renderFile(
     path.join(views, "layouts/auth.ejs"),
     { ...common, title: "Entrar", body: loginBody },
     { root: views },
   );
+  assertReferrerPolicy(authLayout, "layouts/auth.ejs");
   console.log("OK layouts/auth.ejs + auth/login.ejs");
 
   const dashboardBody = await renderPage("dashboard/index.ejs", pages[0][1]);
-  await ejs.renderFile(
+  const mainLayout = await ejs.renderFile(
     path.join(views, "layout.ejs"),
     { ...common, title: "Visão geral", body: dashboardBody },
     { root: views },
   );
+  assertReferrerPolicy(mainLayout, "layout.ejs");
   console.log("OK layout.ejs + dashboard/index.ejs");
 
   const errorBody = await renderPage("errors/error.ejs", pages.at(-1)[1]);
