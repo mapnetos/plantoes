@@ -114,7 +114,7 @@ export async function getAdConfig(): Promise<AdConfig> {
 function createClient(config: AdConfig): Client {
   if (!config.url) {
     throw new AppError(
-      "Informe a URL do LDAP (ex.: ldap://192.168.254.111:389) em Configurações > Active Directory.",
+      "Informe a URL do LDAP (ex.: ldap://192.168.254.200:389) em Configurações > Active Directory.",
       422,
       "AD_NOT_CONFIGURED",
     );
@@ -133,6 +133,17 @@ function createClient(config: AdConfig): Client {
     connectTimeout: 8_000,
     tlsOptions: config.url.startsWith("ldaps://") ? { rejectUnauthorized: false } : undefined,
   });
+}
+
+/**
+ * O Active Directory exige integridade no bind (LDAP signing) quando a conexão
+ * não é TLS. Em ldap:// fazemos StartTLS antes do bind; em ldaps:// o TLS já
+ * está ativo desde o handshake.
+ */
+async function startTlsIfNeeded(client: Client, config: AdConfig): Promise<void> {
+  if (/^ldap:\/\//i.test(config.url)) {
+    await client.startTLS({ rejectUnauthorized: false });
+  }
 }
 
 async function safeUnbind(client: Client): Promise<void> {
@@ -175,6 +186,7 @@ export async function testAdConnection(
 
   const client = createClient(config);
   try {
+    await startTlsIfNeeded(client, config);
     await client.bind(config.bindDn, config.bindPassword);
     if (config.baseDn) {
       const result = await client.search(config.baseDn, {
@@ -220,6 +232,7 @@ export async function importAdUsers(configOverride?: AdConfig): Promise<AdImport
   const result: AdImportResult = { created: 0, updated: 0, skipped: 0, warnings: [] };
 
   try {
+    await startTlsIfNeeded(client, config);
     await client.bind(config.bindDn, config.bindPassword);
     const search = await client.search(config.baseDn, {
       scope: "sub",
@@ -389,6 +402,7 @@ export async function authenticateAd(
   if (config.bindDn && config.bindPassword && config.baseDn) {
     const service = createClient(config);
     try {
+      await startTlsIfNeeded(service, config);
       await service.bind(config.bindDn, config.bindPassword);
       const filter = `(&(objectCategory=person)(objectClass=user)(|(sAMAccountName=${escapeLdapFilter(rawUsername)})(userPrincipalName=${escapeLdapFilter(login)})(mail=${escapeLdapFilter(login)})))`;
       const search = await service.search(config.baseDn, {
@@ -426,6 +440,7 @@ export async function authenticateAd(
 
       const userClient = createClient(config);
       try {
+        await startTlsIfNeeded(userClient, config);
         await userClient.bind(entry.dn, password);
       } catch {
         throw new AppError(
@@ -463,6 +478,7 @@ export async function authenticateAd(
     const client = createClient(config);
     try {
       const dn = formatUserDn(config.userDnTemplate, rawUsername, domain);
+      await startTlsIfNeeded(client, config);
       await client.bind(dn, password);
       return {
         role: null,

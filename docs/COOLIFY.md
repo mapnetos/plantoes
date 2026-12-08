@@ -167,7 +167,7 @@ SEED_SECTOR_B=Equipe B
 RUN_SEED=true
 
 # Opcional: bootstrap do Active Directory (pode ser feito depois na interface)
-# AD_URL=ldap://192.168.254.111:389
+# AD_URL=ldap://192.168.254.200:389
 # AD_BASE_DN=DC=lansoft,DC=local
 # AD_BIND_DN=lansoft\administrator
 # AD_BIND_PASSWORD=senha-da-conta-de-servico
@@ -175,8 +175,9 @@ RUN_SEED=true
 ```
 
 > **Active Directory:** o container precisa alcançar o controlador de domínio na porta 389/636.
-> Prefira configurar pela interface em **Configurações → Active Directory**, onde é possível testar
-> a conexão e importar os usuários. Se o teste retornar `EHOSTUNREACH`, o servidor do Coolify não
+> Em `ldap://` o sistema faz **StartTLS** antes do bind (necessário para o LDAP signing do AD);
+> em `ldaps://` usa TLS direto. Prefira configurar pela interface em
+> **Configurações → Active Directory**, onde é possível testar a conexão e importar os usuários. Se o teste retornar `EHOSTUNREACH`, o servidor do Coolify não
 > tem rota até o IP privado do AD; configure VPN/rota/firewall ou use um endpoint LDAPS acessível.
 > Detalhes em [ACTIVE-DIRECTORY.md](ACTIVE-DIRECTORY.md#conectividade-de-rede).
 

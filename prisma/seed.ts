@@ -151,10 +151,10 @@ async function main(): Promise<void> {
           handoffWeekday: 1,
           avoidSameSector: true,
           defaultScheduleId: defaultSchedule?.id ?? null,
-          adUrl: env.AD_URL ?? "ldap://192.168.254.111:389",
+          adUrl: env.AD_URL ?? "ldap://192.168.254.200:389",
           adBindDn: env.AD_BIND_DN ?? "lansoft\\administrator",
           adLoginDomain: env.AD_LOGIN_DOMAIN ?? "lansoft.local",
-          adBaseDn: env.AD_BASE_DN ?? null,
+          adBaseDn: env.AD_BASE_DN ?? "DC=lansoft,DC=local",
         },
       });
       console.log(

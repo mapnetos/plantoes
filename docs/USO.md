@@ -198,7 +198,8 @@ o equilíbrio do rodízio.
 ### Active Directory
 
 1. Marque **Habilitar autenticação e importação via Active Directory**.
-2. Informe URL (`ldap://192.168.254.111:389`), Base DN, usuário e senha de bind.
+2. Informe URL (`ldap://192.168.254.200:389`), Base DN, usuário e senha de bind.
+   Em `ldap://` o sistema faz **StartTLS** automaticamente antes do bind; em `ldaps://` usa TLS direto.
 3. Ajuste domínio de login, filtro e perfil padrão se necessário.
 4. Clique em **Testar conexão** e depois em **Importar usuários** (os botões usam os campos
    digitados; não precisam salvar antes).

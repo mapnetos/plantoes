@@ -4,6 +4,18 @@ Todas as mudanças relevantes do projeto são registradas aqui.
 O formato segue [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/) e o projeto usa
 [Versionamento Semântico](https://semver.org/lang/pt-BR/).
 
+## [1.1.3] - 2026-12-09
+
+### Corrigido
+
+- **LDAP signing / integridade do Active Directory**: conexões `ldap://` agora fazem **StartTLS**
+  antes do bind. O AD recusava o `simple bind` com
+  `00002028: The server requires binds to turn on integrity checking if SSL\TLS are not already active`.
+- `ldaps://` continua usando TLS direto no construtor do cliente.
+- A mesma elevação TLS é aplicada ao bind de serviço, ao bind de verificação do usuário e ao
+  fallback por template de DN.
+- IP de exemplo atualizado para `192.168.254.200` no seed/documentação.
+
 ## [1.1.2] - 2026-12-09
 
 ### Corrigido

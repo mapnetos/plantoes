@@ -22,14 +22,40 @@ Com ela, o sistema pode:
 
 Abra **Configurações → Active Directory**.
 
-> A migração/seed pré-preenche a URL `ldap://192.168.254.111:389`, o usuário
-> `lansoft\administrator` e o domínio `lansoft.local` como referência do ambiente informado.
-> Ajuste a Base DN e demais campos conforme a sua floresta; a integração só é ativada após marcar
-> a opção e salvar.
+> A migração/seed pré-preenche a URL `ldap://192.168.254.200:389`, o usuário
+> `lansoft\administrator`, o domínio `lansoft.local` e a Base DN `DC=lansoft,DC=local` como
+> referência do ambiente informado. Ajuste conforme a sua floresta; a integração só é ativada após
+> marcar a opção e salvar.
+
+Para conferir a Base DN em qualquer ambiente, consulte o RootDSE:
+
+```text
+defaultNamingContext: DC=lansoft,DC=local
+rootDomainNamingContext: DC=lansoft,DC=local
+dnsHostName: SRV-AD1.lansoft.local
+```
+
+### TLS/StartTLS e LDAP signing
+
+O Active Directory normalmente recusa `simple bind` em `ldap://` sem integridade:
+
+```text
+00002028: LdapErr: DSID-0C09035C, comment: The server requires binds to turn on
+integrity checking if SSL\TLS are not already active on the connection
+```
+
+O sistema resolve isso automaticamente:
+
+- `ldap://...:389` → faz **StartTLS** antes do bind (recomendado);
+- `ldaps://...:636` → usa TLS desde o início.
+
+Para certificados internos/autoassinados, a validação é flexibilizada
+(`rejectUnauthorized: false`). Se sua política exigir CA interna, ajuste o cliente em
+`src/services/ad.service.ts` para apontar a CA confiável.
 
 | Campo                           | Exemplo                                        | Observação                                  |
 | ------------------------------- | ---------------------------------------------- | ------------------------------------------- |
-| URL do LDAP                     | `ldap://192.168.254.111:389`                   | Use `ldaps://` para TLS.                    |
+| URL do LDAP                     | `ldap://192.168.254.200:389`                   | Use `ldaps://` para TLS.                    |
 | Base DN                         | `DC=lansoft,DC=local`                          | Raiz da busca de usuários.                  |
 | Domínio de login                | `lansoft.local`                                | Usado para montar e-mails sem `mail`.       |
 | Usuário de bind                 | `lansoft\administrator`                        | Conta de serviço com leitura.               |
@@ -44,7 +70,7 @@ Abra **Configurações → Active Directory**.
 ### Variáveis de ambiente (bootstrap)
 
 ```env
-AD_URL=ldap://192.168.254.111:389
+AD_URL=ldap://192.168.254.200:389
 AD_BASE_DN=DC=lansoft,DC=local
 AD_BIND_DN=lansoft\administrator
 AD_BIND_PASSWORD=senha-da-conta-de-servico
@@ -123,7 +149,8 @@ Falhas de senha seguem o mesmo bloqueio de conta local (5 tentativas / 15 minuto
 - Nunca versione a senha no Git. Se ela foi compartilhada por chat/e-mail, considere rotacioná-la
   depois da configuração.
 - A senha do usuário nunca é armazenada.
-- Em `ldaps://`, o cliente aceita certificados internos. Para produção rígida, prefira uma CA
+- Conexões `ldap://` são elevadas com **StartTLS** antes do bind; `ldaps://` já usa TLS.
+- Em conexões TLS, o cliente aceita certificados internos. Para produção rígida, prefira uma CA
   interna confiável.
 - O sistema não faz _auto-provisionamento_: é preciso importar usuários antes do login.
 
@@ -132,11 +159,11 @@ Falhas de senha seguem o mesmo bloqueio de conta local (5 tentativas / 15 minuto
 O erro mais comum é o servidor da aplicação não ter rota até o controlador de domínio:
 
 ```text
-Falha ao conectar no Active Directory: connect EHOSTUNREACH 192.168.254.111:389
+Falha ao conectar no Active Directory: connect EHOSTUNREACH 192.168.254.200:389
 ```
 
 Isso **não é erro de senha**: o pacote nem chegou ao AD. O Coolify normalmente roda em um servidor
-público/VPS, e `192.168.254.111` é um endereço privado da rede interna. Credenciais corretas não
+público/VPS, e `192.168.254.200` é um endereço privado da rede interna. Credenciais corretas não
 resolvem isso; é necessário:
 
 - executar a aplicação em um servidor dentro da mesma rede/VLAN do AD;

@@ -57,7 +57,7 @@ O arquivo `.env` nunca deve ser versionado. O `.gitignore` já o ignora.
 | `APP_DOMAIN`                            | Sim (Caddy) | Domínio usado pelo Caddy. Em local, `localhost`.                |
 | `ACME_EMAIL`                            | Sim (Caddy) | E-mail para o certificado HTTPS.                                |
 | `RUN_SEED`                              | Não         | Executa o seed idempotente no start. Padrão `true`.             |
-| `AD_URL`                                | Não         | Bootstrap do LDAP (ex.: `ldap://192.168.254.111:389`).          |
+| `AD_URL`                                | Não         | Bootstrap do LDAP (ex.: `ldap://192.168.254.200:389`).          |
 | `AD_BASE_DN`                            | Não         | Base DN para busca de usuários.                                 |
 | `AD_BIND_DN`                            | Não         | Conta de serviço para leitura do AD.                            |
 | `AD_BIND_PASSWORD`                      | Não         | Senha da conta de bind (criptografada no banco pelo seed).      |
@@ -84,6 +84,8 @@ A integração é opcional. Configure preferencialmente pela interface em
 
 A aplicação precisa alcançar o controlador de domínio na porta 389 ou 636. O container não usa
 `host.docker.internal` por padrão; informe o IP/hostname acessível a partir da rede Docker.
+Em `ldap://` o sistema faz **StartTLS** antes do bind, atendendo à exigência de integridade do
+Active Directory; em `ldaps://` usa TLS desde o início.
 Se o teste retornar `EHOSTUNREACH`, não há rota entre o servidor da aplicação e o AD: configure
 VPN/rota/firewall ou execute a aplicação na mesma rede do domínio. Detalhes em
 [ACTIVE-DIRECTORY.md](ACTIVE-DIRECTORY.md#conectividade-de-rede).
