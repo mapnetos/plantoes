@@ -31,7 +31,14 @@ COPY tsconfig.json tsconfig.build.json ./
 COPY prisma ./prisma
 COPY src ./src
 
+COPY tsconfig.json tsconfig.build.json ./
+COPY prisma ./prisma
+COPY src ./src
+COPY scripts ./scripts
 RUN npx prisma generate && npm run build
+
+
+#RUN npx prisma generate && npm run build
 
 # ---------------------------------------------------------------------------
 # Imagem de execução
