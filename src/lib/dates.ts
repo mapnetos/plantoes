@@ -83,9 +83,15 @@ export function monthLabel(month: number): string {
   return MONTH_LABELS[month] ?? "";
 }
 
-export function weekRangeLabel(weekStartISO: string, handoffTime = "12:00"): string {
-  const endISO = addDaysISO(weekStartISO, 6);
-  return `${formatDateBR(weekStartISO)} a ${formatDateBR(endISO)} · até ${handoffTime}`;
+export function weekRangeLabel(
+  weekStartISO: string,
+  handoffTime = "10:00",
+  handoffWeekday = 1,
+): string {
+  const offset = (handoffWeekday + 6) % 7;
+  const startISO = addDaysISO(weekStartISO, offset);
+  const endISO = addDaysISO(startISO, 7);
+  return `${formatDateBR(startISO)} a ${formatDateBR(endISO)} · até ${handoffTime}`;
 }
 
 export function weekRangeShort(weekStartISO: string): string {
@@ -108,33 +114,35 @@ export interface MonthWeek {
 }
 
 /**
- * Matriz de 6 semanas (segunda a domingo) cobrindo o mês informado.
+ * Matriz de 6 semanas exibida de domingo a sábado.
+ * `weekStart` da linha é o domingo da grade; `day.weekStart` continua sendo a
+ * segunda-feira da semana de rodízio (a atribuição é semanal, de seg a dom).
  * month é 0-based.
  */
 export function getMonthMatrix(year: number, month: number): MonthWeek[] {
   const firstDay = new Date(Date.UTC(year, month, 1));
-  const gridStartISO = startOfWeekISO(toISODate(firstDay));
+  const gridStartISO = addDaysISO(toISODate(firstDay), -firstDay.getUTCDay());
   const today = todayISO();
   const weeks: MonthWeek[] = [];
 
   for (let weekIndex = 0; weekIndex < 6; weekIndex += 1) {
-    const weekStartISO = addWeeksISO(gridStartISO, weekIndex);
+    const rowStartISO = addWeeksISO(gridStartISO, weekIndex);
     const days: MonthCell[] = [];
 
     for (let dayIndex = 0; dayIndex < 7; dayIndex += 1) {
-      const isoDate = addDaysISO(weekStartISO, dayIndex);
+      const isoDate = addDaysISO(rowStartISO, dayIndex);
       const date = parseISODate(isoDate);
       days.push({
         isoDate,
         day: date.getUTCDate(),
         inMonth: date.getUTCMonth() === month && date.getUTCFullYear() === year,
         isToday: isoDate === today,
-        isWeekend: dayIndex >= 5,
-        weekStart: weekStartISO,
+        isWeekend: dayIndex === 0 || dayIndex === 6,
+        weekStart: startOfWeekISO(isoDate),
       });
     }
 
-    weeks.push({ weekStart: weekStartISO, days });
+    weeks.push({ weekStart: rowStartISO, days });
   }
 
   return weeks;
@@ -155,17 +163,39 @@ export function getISOWeekInfo(isoDate: string): { week: number; year: number } 
 }
 
 /**
- * Próxima passagem de plantão (domingo, no horário configurado) no fuso da aplicação.
+ * Segunda-feira da semana de rodízio ativa agora, considerando que a troca só
+ * acontece no dia/horário configurados. Antes da troca, vale a semana anterior.
  */
-export function nextHandoff(handoffTime = "12:00"): Date {
+export function currentAssignmentWeekISO(handoffWeekday = 1, handoffTime = "10:00"): string {
   const now = new Date();
   const today = formatInTimeZone(now, env.APP_TIMEZONE, DATE_ONLY_FORMAT);
-  const sunday = addDaysISO(startOfWeekISO(today), 6);
-  let candidate = fromZonedTime(`${sunday} ${handoffTime}:00`, env.APP_TIMEZONE);
+  const currentTime = formatInTimeZone(now, env.APP_TIMEZONE, "HH:mm");
+  const todayWeekday = parseISODate(today).getUTCDay();
+  const offset = (todayWeekday - handoffWeekday + 7) % 7;
+  let handoffDate = addDaysISO(today, -offset);
+
+  if (offset === 0 && currentTime < handoffTime) {
+    handoffDate = addDaysISO(handoffDate, -7);
+  }
+
+  return startOfWeekISO(handoffDate);
+}
+
+/**
+ * Próxima passagem de plantão no dia/horário configurados, no fuso da aplicação.
+ * handoffWeekday segue a convenção do JavaScript (0=domingo ... 6=sábado).
+ */
+export function nextHandoff(handoffTime = "10:00", handoffWeekday = 1): Date {
+  const now = new Date();
+  const today = formatInTimeZone(now, env.APP_TIMEZONE, DATE_ONLY_FORMAT);
+  const todayWeekday = parseISODate(today).getUTCDay();
+  const offset = (handoffWeekday - todayWeekday + 7) % 7;
+  let candidateDay = addDaysISO(today, offset);
+  let candidate = fromZonedTime(`${candidateDay} ${handoffTime}:00`, env.APP_TIMEZONE);
 
   if (candidate.getTime() <= now.getTime()) {
-    const nextSunday = addDaysISO(sunday, 7);
-    candidate = fromZonedTime(`${nextSunday} ${handoffTime}:00`, env.APP_TIMEZONE);
+    candidateDay = addDaysISO(candidateDay, 7);
+    candidate = fromZonedTime(`${candidateDay} ${handoffTime}:00`, env.APP_TIMEZONE);
   }
 
   return candidate;

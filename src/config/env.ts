@@ -32,6 +32,15 @@ const envSchema = z.object({
     .string()
     .regex(/^\d{4}-\d{2}-\d{2}$/)
     .default("2026-11-30"),
+  // Integração opcional com Active Directory. Os valores podem ser definidos
+  // aqui (bootstrap) ou pela tela Configurações > Active Directory.
+  AD_URL: z.string().trim().optional(),
+  AD_BASE_DN: z.string().trim().optional(),
+  AD_BIND_DN: z.string().trim().optional(),
+  AD_BIND_PASSWORD: z.string().optional(),
+  AD_USER_DN_TEMPLATE: z.string().trim().optional(),
+  AD_LOGIN_DOMAIN: z.string().trim().optional(),
+  AD_USER_FILTER: z.string().trim().optional(),
 });
 
 export type AppEnv = z.infer<typeof envSchema>;

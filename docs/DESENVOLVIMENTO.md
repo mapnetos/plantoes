@@ -124,8 +124,10 @@ npx prisma migrate diff \
 
 ## Testes
 
-- `tests/rotation.test.ts` cobre rodízio, validação de setores e calendário.
-- Testes não acessam o banco; o serviço de rodízio é puro.
+- `tests/rotation.test.ts` cobre rodízio, validação de setores e matriz do calendário (domingo–sábado).
+- `tests/schedules.test.ts` cobre CSV de feriados, normalização de intervalos, expediente de feriado
+  e resolução de grupos do AD.
+- Testes não acessam o banco; os trechos testados são puros.
 - Para novas regras, prefira testar o serviço puro.
 - `npm run check:views` valida a renderização EJS com dados fictícios.
 

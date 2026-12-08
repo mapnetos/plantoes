@@ -1,0 +1,32 @@
+<div class="cal-popover" id="calendar-popover" role="dialog" aria-modal="false" aria-labelledby="calendar-popover-title" tabindex="-1" hidden>
+  <button class="cal-popover-close" type="button" data-cal-popover-close aria-label="Fechar detalhes">
+    <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+  </button>
+
+  <p class="cal-popover-date" data-cal-field="date"></p>
+  <h3 id="calendar-popover-title" data-cal-field="title">Plantão</h3>
+  <p class="cal-popover-sector" data-cal-field="sector"></p>
+
+  <dl class="cal-popover-list">
+    <div>
+      <dt>Período</dt>
+      <dd data-cal-field="period"></dd>
+    </div>
+    <div>
+      <dt>Expediente</dt>
+      <dd data-cal-field="hours"></dd>
+    </div>
+    <div>
+      <dt>Escala</dt>
+      <dd data-cal-field="schedule"></dd>
+    </div>
+    <div data-cal-row="holiday" hidden>
+      <dt>Feriado</dt>
+      <dd data-cal-field="holiday"></dd>
+    </div>
+  </dl>
+
+  <div class="cal-popover-foot">
+    <a class="btn btn-sm btn-light" data-cal-field="link" href="/plantao">Ajustar escala</a>
+  </div>
+</div>

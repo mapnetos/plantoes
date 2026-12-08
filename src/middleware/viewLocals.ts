@@ -1,6 +1,8 @@
 import type { NextFunction, Request, Response } from "express";
 import { env } from "../config/env";
-import { MONTH_LABELS, ROLE_LABELS } from "../config/constants";
+import { BRAND_PRESETS, DEFAULT_BRAND, MONTH_LABELS, ROLE_LABELS } from "../config/constants";
+import { WEEKDAY_LABELS_SUN, WEEKDAY_SHORT_SUN } from "../config/schedules";
+import { brandingPalette, contrastColor } from "../lib/colors";
 import { consumeFlash } from "../lib/flash";
 import {
   formatDateBR,
@@ -14,21 +16,20 @@ import {
   weekRangeShort,
 } from "../lib/dates";
 import { APP_VERSION } from "../config/version";
-import { getBranding } from "../services/settings.service";
+import { getBranding, handoffLabel, type Branding } from "../services/settings.service";
 
-/** Texto legível (claro/escuro) para uma cor hexadecimal de fundo. */
-function contrastColor(hex: string): string {
-  const normalized = hex.replace("#", "");
-  if (normalized.length !== 6) return "#ffffff";
-  const r = Number.parseInt(normalized.slice(0, 2), 16) / 255;
-  const g = Number.parseInt(normalized.slice(2, 4), 16) / 255;
-  const b = Number.parseInt(normalized.slice(4, 6), 16) / 255;
-
-  const linear = (channel: number) =>
-    channel <= 0.04045 ? channel / 12.92 : ((channel + 0.055) / 1.055) ** 2.4;
-
-  const luminance = 0.2126 * linear(r) + 0.7152 * linear(g) + 0.0722 * linear(b);
-  return luminance > 0.45 ? "#0b1f2a" : "#ffffff";
+function fallbackBranding(): Branding {
+  return {
+    companyName: env.COMPANY_NAME,
+    logoUrl: null,
+    primaryColor: DEFAULT_BRAND.primary,
+    accentColor: DEFAULT_BRAND.accent,
+    sidebarColor: DEFAULT_BRAND.sidebar,
+    themePreset: DEFAULT_BRAND.id,
+    handoffWeekday: 1,
+    handoffTime: "10:00",
+    handoffLabel: handoffLabel(1, "10:00"),
+  };
 }
 
 export async function attachCommonLocals(
@@ -36,27 +37,32 @@ export async function attachCommonLocals(
   res: Response,
   next: NextFunction,
 ): Promise<void> {
-  let companyName = env.COMPANY_NAME;
+  let branding = fallbackBranding();
 
   try {
-    const branding = await getBranding();
-    companyName = branding.companyName;
+    branding = await getBranding();
   } catch {
     // Banco indisponível ou configuração ausente: usa o fallback do ambiente.
     // Isso mantém /healthz e a página de erro funcionando.
   }
 
   res.locals.appName = env.APP_NAME;
-  res.locals.companyName = companyName;
+  res.locals.companyName = branding.companyName;
+  res.locals.branding = branding;
+  res.locals.brandingPalette = brandingPalette(branding);
+  res.locals.brandPresets = BRAND_PRESETS;
   res.locals.currentYear = new Date().getFullYear();
   res.locals.todayISO = todayISO();
   res.locals.currentPath = req.path;
   res.locals.flash = consumeFlash(req);
   res.locals.roleLabels = ROLE_LABELS;
   res.locals.monthLabels = MONTH_LABELS;
+  res.locals.weekdayLabels = WEEKDAY_LABELS_SUN;
+  res.locals.weekdayShort = WEEKDAY_SHORT_SUN;
   res.locals.appUrl = env.APP_URL;
   res.locals.year = new Date().getFullYear();
   res.locals.appVersion = APP_VERSION;
+  res.locals.handoffLabel = handoffLabel;
 
   res.locals.formatDateBR = formatDateBR;
   res.locals.formatDateLongBR = formatDateLongBR;
@@ -67,6 +73,7 @@ export async function attachCommonLocals(
   res.locals.weekRangeLabel = weekRangeLabel;
   res.locals.weekRangeShort = weekRangeShort;
   res.locals.contrastColor = contrastColor;
+  res.locals.brandingPaletteFor = brandingPalette;
 
   next();
 }

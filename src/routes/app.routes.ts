@@ -19,7 +19,29 @@ import {
   override,
   resetYearHandler,
 } from "../controllers/schedule.controller";
-import { show as showSettings, update as updateSettings } from "../controllers/settings.controller";
+import {
+  createAdGroupRule,
+  deleteAdGroupRule,
+  importAd,
+  show as showSettings,
+  testAd,
+  update as updateSettings,
+  updateAd,
+} from "../controllers/settings.controller";
+import {
+  create as createHoliday,
+  importCsv as importHolidays,
+  index as holidaysIndex,
+  remove as removeHoliday,
+} from "../controllers/holiday.controller";
+import {
+  create as createSchedule,
+  index as schedulesIndex,
+  markDefault as markScheduleDefault,
+  remove as removeSchedule,
+  update as updateSchedule,
+} from "../controllers/workSchedule.controller";
+import { plantoesModule } from "../controllers/module.controller";
 import {
   create as createUser,
   editForm as editUserForm,
@@ -39,6 +61,18 @@ router.get("/", (req, res) => {
 });
 
 router.get("/dashboard", asyncHandler(dashboard));
+
+// Módulo Plantões: calendário, escala, feriados e escalas de horário.
+router.get("/plantoes", asyncHandler(plantoesModule));
+router.get("/plantoes/feriados", asyncHandler(holidaysIndex));
+router.post("/plantoes/feriados/importar", requireAdmin, asyncHandler(importHolidays));
+router.post("/plantoes/feriados", requireAdmin, asyncHandler(createHoliday));
+router.post("/plantoes/feriados/:id/excluir", requireAdmin, asyncHandler(removeHoliday));
+router.get("/plantoes/escalas", asyncHandler(schedulesIndex));
+router.post("/plantoes/escalas", requireAdmin, asyncHandler(createSchedule));
+router.post("/plantoes/escalas/:id/padrao", requireAdmin, asyncHandler(markScheduleDefault));
+router.post("/plantoes/escalas/:id/excluir", requireAdmin, asyncHandler(removeSchedule));
+router.post("/plantoes/escalas/:id", requireAdmin, asyncHandler(updateSchedule));
 
 router.get("/calendario", asyncHandler(monthCalendar));
 router.get("/calendario/ano", asyncHandler(yearCalendar));
@@ -60,6 +94,11 @@ router.post("/funcionarios/:id", requireEditor, asyncHandler(updateEmployee));
 
 router.get("/configuracoes", requireAdmin, asyncHandler(showSettings));
 router.post("/configuracoes", requireAdmin, asyncHandler(updateSettings));
+router.post("/configuracoes/ad", requireAdmin, asyncHandler(updateAd));
+router.post("/configuracoes/ad/testar", requireAdmin, asyncHandler(testAd));
+router.post("/configuracoes/ad/importar", requireAdmin, asyncHandler(importAd));
+router.post("/configuracoes/ad/grupos", requireAdmin, asyncHandler(createAdGroupRule));
+router.post("/configuracoes/ad/grupos/:id/excluir", requireAdmin, asyncHandler(deleteAdGroupRule));
 
 router.get("/usuarios", requireAdmin, asyncHandler(usersIndex));
 router.get("/usuarios/novo", requireAdmin, asyncHandler(newUserForm));

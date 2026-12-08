@@ -2,7 +2,7 @@
   <div>
     <p class="eyebrow">Calendário mensal</p>
     <h2><%= monthLabel(month - 1) %> de <%= year %></h2>
-    <p class="page-subtitle">Cada cor representa o técnico responsável pela semana.</p>
+    <p class="page-subtitle">Cada cor representa o técnico responsável pela semana. Clique em um dia para ver os detalhes.</p>
   </div>
   <div class="page-actions">
     <div class="segmented" role="group" aria-label="Navegação do mês">
@@ -46,36 +46,54 @@
   <div class="calendar-toolbar">
     <div>
       <strong><%= monthLabel(month - 1) %> <%= year %></strong>
-      <span>Semana de segunda a domingo · passagem às <%= handoffTime %></span>
+      <span>Dom–sáb · troca <%= handoffLabel %> · escala <%= scheduleName %></span>
     </div>
     <div class="calendar-key">
       <span class="key-item"><span class="key-swatch key-swatch--today"></span>Hoje</span>
+      <span class="key-item"><span class="key-swatch key-swatch--holiday"></span>Feriado</span>
       <span class="key-item"><span class="key-swatch key-swatch--out"></span>Fora do mês</span>
     </div>
   </div>
 
   <div class="calendar" role="grid" aria-label="Calendário de plantões de <%= monthLabel(month - 1) %> de <%= year %>">
     <div class="cal-head" role="row">
-      <% ["Segunda", "Terça", "Quarta", "Quinta", "Sexta", "Sábado", "Domingo"].forEach(function(label) { %>
-        <div class="cal-head-cell" role="columnheader"><span class="cal-head-full"><%= label %></span><span class="cal-head-short"><%= label.slice(0, 3) %></span></div>
+      <% weekdayLabels.forEach(function(label, index) { %>
+        <div class="cal-head-cell" role="columnheader"><span class="cal-head-full"><%= label %></span><span class="cal-head-short"><%= weekdayShort[index] %></span></div>
       <% }) %>
     </div>
 
     <% weeks.forEach(function(week) { %>
-      <% const employee = weekEmployees[week.weekStart]; %>
       <div class="cal-week" role="row">
         <% week.days.forEach(function(day, dayIndex) { %>
+          <% const employee = day.employee; %>
+          <% const holiday = day.holiday; %>
+          <% const dateLong = formatDateBR(day.isoDate) + " · " + formatWeekdayBR(day.isoDate); %>
           <div
-            class="cal-day <%= day.inMonth ? "is-in" : "is-out" %> <%= day.isToday ? "is-today" : "" %> <%= day.isWeekend ? "is-weekend" : "" %> <%= dayIndex === 0 ? "is-week-start" : "" %>"
+            class="cal-day <%= day.inMonth ? "is-in" : "is-out" %> <%= day.isToday ? "is-today" : "" %> <%= day.isWeekend ? "is-weekend" : "" %> <%= day.weekStart === day.isoDate ? "is-week-start" : "" %> <%= holiday ? "is-holiday" : "" %>"
             role="gridcell"
+            tabindex="0"
+            data-calendar-detail
+            data-date="<%= day.isoDate %>"
+            data-date-label="<%= dateLong %>"
+            data-tech="<%= employee ? employee.name : "" %>"
+            data-sector="<%= employee ? employee.sector : "" %>"
+            data-color="<%= employee ? employee.color : "" %>"
+            data-period="<%= employee ? weekRangeShort(day.weekStart) : "" %>"
+            data-hours="<%= day.hours %>"
+            data-schedule="<%= scheduleName %>"
+            data-holiday="<%= holiday ? holiday.name + " (" + holiday.type + ")" : "" %>"
             <% if (employee) { %>style="--tech: <%= employee.color %>; --tech-soft: <%= employee.color %>1a; --tech-line: <%= employee.color %>;"<% } %>
-            title="<%= employee ? employee.name + " · " + employee.sector + " — semana de " + formatDateBR(week.weekStart) : "Sem plantão definido" %>"
-            aria-label="<%= day.day %> de <%= monthLabel(month - 1) %>: <%= employee ? employee.name : "sem plantão definido" %>"
+            title="<%= dateLong %><%= employee ? " · " + employee.name + " · " + employee.sector : " · sem plantão definido" %><%= holiday ? " · " + holiday.name : "" %>"
+            aria-label="<%= day.day %> de <%= monthLabel(month - 1) %>: <%= employee ? employee.name : "sem plantão definido" %><%= holiday ? ", feriado " + holiday.name : "" %>, expediente <%= day.hours %>"
           >
             <span class="cal-day-number"><%= day.day %></span>
+            <% if (holiday) { %>
+              <span class="cal-holiday-flag" title="<%= holiday.name %>"><span aria-hidden="true">★</span><%= holiday.type %></span>
+            <% } %>
             <% if (employee && day.inMonth) { %>
               <span class="cal-day-tech"><%= employee.shortName %></span>
             <% } %>
+            <span class="cal-day-hours"><%= day.hours %></span>
             <% if (day.isToday) { %><span class="cal-today-label">Hoje</span><% } %>
           </div>
         <% }) %>
@@ -86,8 +104,11 @@
   <div class="calendar-note">
     <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="12" cy="12" r="9" stroke="currentColor" stroke-width="1.7"/><path d="M12 11v5m0-8h.01" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
     <p>
-      A semana de plantão começa na segunda-feira e termina no domingo às <strong><%= handoffTime %></strong>.
-      A cor de cada dia indica o técnico responsável por aquela semana.
+      A exibição vai de domingo a sábado, mas a semana de plantão continua de segunda a domingo.
+      A troca ocorre <strong><%= handoffLabel %></strong>. Clique em qualquer dia para ver o técnico,
+      o período, o expediente e o feriado.
     </p>
   </div>
 </section>
+
+<%- include("../partials/calendar-popover") %>

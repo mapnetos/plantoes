@@ -1,0 +1,174 @@
+<%
+  function typeClass(type) {
+    const value = String(type || "").toLowerCase();
+    if (value.includes("nacional")) return "badge-violet";
+    if (value.includes("estadual")) return "badge-blue";
+    if (value.includes("municipal")) return "badge-success";
+    if (value.includes("facultativo") || value.includes("ponto")) return "badge-warning";
+    return "badge-soft";
+  }
+%>
+<div class="page-heading">
+  <div>
+    <p class="eyebrow">Módulo Plantões</p>
+    <h2>Feriados</h2>
+    <p class="page-subtitle">Cadastre os feriados do ano por CSV ou manualmente. O calendário e os horários usam esta lista.</p>
+  </div>
+  <div class="page-actions">
+    <form method="get" action="/plantoes/feriados" class="year-filter">
+      <label class="sr-only" for="year">Ano</label>
+      <select id="year" name="year" class="select" data-auto-submit>
+        <% years.forEach(function(option) { %>
+          <option value="<%= option %>" <%= option === year ? "selected" : "" %>><%= option %></option>
+        <% }) %>
+      </select>
+    </form>
+    <a class="btn btn-light" href="/configuracoes">Configurações</a>
+  </div>
+</div>
+
+<%- include("../partials/settings-tabs") %>
+
+<% if (formError) { %>
+  <div class="alert alert--error" role="alert"><span class="alert-text"><%= formError %></span></div>
+<% } %>
+
+<div class="stat-grid stat-grid--3 holiday-stats">
+  <article class="stat-card">
+    <span class="stat-icon stat-icon--violet" aria-hidden="true">
+      <svg viewBox="0 0 24 24" fill="none"><path d="M12 3v18M5 8l7-5 7 5M5 8v8l7 5 7-5V8" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    </span>
+    <div><strong><%= holidays.length %></strong><span>Feriados em <%= year %></span></div>
+  </article>
+  <% counts.slice(0, 2).forEach(function(item) { %>
+    <article class="stat-card">
+      <span class="stat-icon stat-icon--teal" aria-hidden="true">
+        <svg viewBox="0 0 24 24" fill="none"><path d="M5 12h14M12 5v14" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg>
+      </span>
+      <div><strong><%= item.count %></strong><span><%= item.type %></span></div>
+    </article>
+  <% }) %>
+</div>
+
+<div class="grid grid-2 holiday-grid">
+  <section class="card form-card">
+    <div class="card-head">
+      <div>
+        <h3>Importar CSV do ano</h3>
+        <p>Cole o conteúdo com o cabeçalho <span class="mono">data,dia_semana,feriado,tipo</span>.</p>
+      </div>
+    </div>
+    <form method="post" action="/plantoes/feriados/importar">
+      <input type="hidden" name="_csrf" value="<%= csrfToken %>" />
+      <input type="hidden" name="year" value="<%= year %>" />
+      <div class="field">
+        <label for="csv">Conteúdo CSV</label>
+        <textarea id="csv" name="csv" rows="10" class="textarea textarea--mono" placeholder="data,dia_semana,feriado,tipo&#10;01/01/<%= year %>,quinta-feira,Confraternização Universal,Nacional&#10;25/12/<%= year %>,sexta-feira,Natal,Nacional"></textarea>
+        <p class="field-hint">Aceita vírgula ou ponto e vírgula, datas <span class="mono">dd/mm/aaaa</span> ou <span class="mono">aaaa-mm-dd</span>. Datas repetidas são atualizadas.</p>
+      </div>
+      <div class="form-actions form-actions--horizontal">
+        <button class="btn btn-primary" type="submit" data-submit-button>Importar feriados</button>
+      </div>
+    </form>
+  </section>
+
+  <section class="card form-card">
+    <div class="card-head">
+      <div>
+        <h3>Cadastrar feriado</h3>
+        <p>Adicione ou atualize uma data específica.</p>
+      </div>
+    </div>
+    <form method="post" action="/plantoes/feriados" class="form-grid">
+      <input type="hidden" name="_csrf" value="<%= csrfToken %>" />
+      <input type="hidden" name="year" value="<%= year %>" />
+      <div class="field">
+        <label for="date">Data <span class="req">*</span></label>
+        <input id="date" name="date" type="date" required value="<%= values.date %>" aria-invalid="<%= fieldErrors.date ? 'true' : 'false' %>" />
+        <% if (fieldErrors.date) { %><p class="field-error"><%= fieldErrors.date %></p><% } %>
+      </div>
+      <div class="field">
+        <label for="type">Tipo</label>
+        <input id="type" name="type" type="text" maxlength="60" value="<%= values.type %>" list="holiday-types" />
+        <datalist id="holiday-types">
+          <option value="Nacional"></option>
+          <option value="Estadual"></option>
+          <option value="Municipal"></option>
+          <option value="Ponto facultativo"></option>
+        </datalist>
+      </div>
+      <div class="field field--span2">
+        <label for="name">Nome do feriado <span class="req">*</span></label>
+        <input id="name" name="name" type="text" required maxlength="160" value="<%= values.name %>" aria-invalid="<%= fieldErrors.name ? 'true' : 'false' %>" />
+        <% if (fieldErrors.name) { %><p class="field-error"><%= fieldErrors.name %></p><% } %>
+      </div>
+      <div class="field field--span2">
+        <label for="notes">Observações</label>
+        <input id="notes" name="notes" type="text" maxlength="300" value="<%= values.notes %>" />
+      </div>
+      <div class="form-actions form-actions--horizontal field--span2">
+        <button class="btn btn-primary" type="submit" data-submit-button>Salvar feriado</button>
+      </div>
+    </form>
+  </section>
+</div>
+
+<section class="card">
+  <div class="card-head">
+    <div>
+      <h3>Feriados de <%= year %></h3>
+      <p><%= holidays.length %> data<%= holidays.length === 1 ? "" : "s" %> cadastrada<%= holidays.length === 1 ? "" : "s" %>.</p>
+    </div>
+  </div>
+
+  <% if (holidays.length === 0) { %>
+    <div class="empty-state">
+      <div class="empty-icon" aria-hidden="true">
+        <svg viewBox="0 0 24 24" fill="none"><path d="M12 3v18M5 8l7-5 7 5M5 8v8l7 5 7-5V8" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      </div>
+      <h3>Nenhum feriado em <%= year %></h3>
+      <p>Importe o CSV do ano ou cadastre manualmente. O calendário passa a destacar estas datas.</p>
+    </div>
+  <% } else { %>
+    <div class="table-wrap">
+      <table class="table">
+        <thead>
+          <tr><th>Data</th><th>Dia da semana</th><th>Feriado</th><th>Tipo</th><th class="th-actions">Ações</th></tr>
+        </thead>
+        <tbody>
+          <% holidays.forEach(function(holiday) { %>
+            <% const iso = holiday.date.toISOString().slice(0, 10); %>
+            <tr>
+              <td data-label="Data"><strong><%= formatDateBR(iso) %></strong></td>
+              <td data-label="Dia da semana"><span class="muted"><%= formatWeekdayBR(iso) %></span></td>
+              <td data-label="Feriado">
+                <strong><%= holiday.name %></strong>
+                <% if (holiday.notes) { %><span class="muted holiday-note"><%= holiday.notes %></span><% } %>
+              </td>
+              <td data-label="Tipo"><span class="badge <%= typeClass(holiday.type) %>"><%= holiday.type %></span></td>
+              <td class="td-actions" data-label="Ações">
+                <form method="post" action="/plantoes/feriados/<%= holiday.id %>/excluir" data-confirm="Remover o feriado <%= holiday.name %>?">
+                  <input type="hidden" name="_csrf" value="<%= csrfToken %>" />
+                  <button class="icon-btn icon-btn--danger" type="submit" title="Remover" aria-label="Remover <%= holiday.name %>">
+                    <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M5 7h14M10 11v6m4-6v6M6 7l1 13h10l1-13M9 7V4h6v3" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                  </button>
+                </form>
+              </td>
+            </tr>
+          <% }) %>
+        </tbody>
+      </table>
+    </div>
+  <% } %>
+</section>
+
+<section class="info-panel">
+  <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="12" cy="12" r="9" stroke="currentColor" stroke-width="1.7"/><path d="M12 11v5m0-8h.01" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+  <div>
+    <strong>Como os feriados afetam a escala</strong>
+    <p>
+      Nos feriados o calendário usa o expediente de feriado da escala padrão (por exemplo, 08:00–12:00)
+      e destaca a data no calendário mensal e anual. O rodízio semanal continua o mesmo.
+    </p>
+  </div>
+</section>

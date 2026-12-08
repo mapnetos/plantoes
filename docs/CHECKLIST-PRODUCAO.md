@@ -74,6 +74,12 @@ Use antes da primeira subida e em cada atualização relevante.
 - [ ] Calendários carregam.
 - [ ] Impressão colorida funciona.
 - [ ] Ajuste manual e restauração funcionam.
+- [ ] Logo e paleta renderizam no login e no menu.
+- [ ] Domingo aparece como primeira coluna do calendário.
+- [ ] Painel flutuante do dia abre, acompanha o scroll e fecha no “X”.
+- [ ] Escala de horário padrão confere com o modelo real.
+- [ ] Feriados do ano importados e destacados.
+- [ ] Active Directory testado/importado (se usado) e regras de grupo revisadas.
 - [ ] Auditoria registrando eventos.
 - [ ] Usuários de teste removidos ou desativados.
 

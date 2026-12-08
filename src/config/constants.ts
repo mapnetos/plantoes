@@ -54,6 +54,53 @@ export const COLOR_PALETTE = [
   "#9f1239",
 ] as const;
 
+export const BRAND_PRESETS = [
+  {
+    id: "teal",
+    name: "Verde plantão",
+    primary: "#0f766e",
+    accent: "#14b8a6",
+    sidebar: "#0b1f2a",
+  },
+  {
+    id: "blue",
+    name: "Azul corporativo",
+    primary: "#1d4ed8",
+    accent: "#3b82f6",
+    sidebar: "#0f1f3d",
+  },
+  {
+    id: "violet",
+    name: "Violeta",
+    primary: "#6d28d9",
+    accent: "#8b5cf6",
+    sidebar: "#1e1238",
+  },
+  {
+    id: "amber",
+    name: "Âmbar",
+    primary: "#b45309",
+    accent: "#f59e0b",
+    sidebar: "#2a1a08",
+  },
+  {
+    id: "rose",
+    name: "Vinho",
+    primary: "#9f1239",
+    accent: "#f43f5e",
+    sidebar: "#2a0c18",
+  },
+  {
+    id: "graphite",
+    name: "Grafite",
+    primary: "#334155",
+    accent: "#64748b",
+    sidebar: "#0f172a",
+  },
+] as const;
+
+export const DEFAULT_BRAND = BRAND_PRESETS[0];
+
 export const PASSWORD_MIN_LENGTH = 12;
 export const MAX_LOGIN_ATTEMPTS = 5;
 export const LOGIN_LOCK_MINUTES = 15;

@@ -23,22 +23,32 @@ enum AssignmentSource {
   MANUAL
 }
 
+enum UserAuthSource {
+  LOCAL
+  AD
+}
+
 /// Usuários que acessam o sistema (login).
 model User {
-  id                 String    @id @default(cuid())
+  id                 String         @id @default(cuid())
   name               String
-  email              String    @unique
-  passwordHash       String
-  role               Role      @default(VIEWER)
-  active             Boolean   @default(true)
-  mustChangePassword Boolean   @default(true)
-  failedLoginCount   Int       @default(0)
+  email              String         @unique
+  passwordHash       String?
+  authSource         UserAuthSource @default(LOCAL)
+  adUsername         String?        @unique
+  adDn               String?
+  lastAdSyncAt       DateTime?
+  role               Role           @default(VIEWER)
+  active             Boolean        @default(true)
+  mustChangePassword Boolean        @default(true)
+  failedLoginCount   Int            @default(0)
   lockedUntil        DateTime?
   lastLoginAt        DateTime?
-  createdAt          DateTime  @default(now())
-  updatedAt          DateTime  @updatedAt
+  createdAt          DateTime       @default(now())
+  updatedAt          DateTime       @updatedAt
 
   @@index([active])
+  @@index([authSource])
 }
 
 /// Técnicos que participam do rodízio de plantão.
@@ -66,14 +76,81 @@ model Employee {
 model Settings {
   id               Int      @id @default(1)
   companyName      String   @default("Minha Empresa")
+  logoData         String?  @db.Text
+  logoMime         String?
+  logoUrl          String?
+  primaryColor     String   @default("#0f766e")
+  accentColor      String   @default("#14b8a6")
+  sidebarColor     String   @default("#0b1f2a")
+  themePreset      String   @default("teal")
   anchorDate       DateTime @db.Date
   anchorEmployeeId String   @unique
-  handoffTime      String   @default("12:00")
+  handoffTime      String   @default("10:00")
+  handoffWeekday   Int      @default(1)
   avoidSameSector  Boolean  @default(true)
+  defaultScheduleId String? @unique
+
+  // Integração opcional com Active Directory (LDAP).
+  adEnabled            Boolean @default(false)
+  adUrl                String?
+  adBaseDn             String?
+  adBindDn             String?
+  adBindPasswordEnc    String? @db.Text
+  adUserDnTemplate     String?
+  adLoginDomain        String?
+  adUserFilter         String?
+  adDefaultRole        Role    @default(VIEWER)
+
   createdAt        DateTime @default(now())
   updatedAt        DateTime @updatedAt
 
-  anchorEmployee Employee @relation("AnchorEmployee", fields: [anchorEmployeeId], references: [id], onDelete: Restrict)
+  anchorEmployee  Employee      @relation("AnchorEmployee", fields: [anchorEmployeeId], references: [id], onDelete: Restrict)
+  defaultSchedule WorkSchedule? @relation("DefaultSchedule", fields: [defaultScheduleId], references: [id], onDelete: SetNull)
+}
+
+/// Escala de horários configurável. weekdays/holidays guardam intervalos em JSON.
+/// Ex.: { "0": [{"start":"08:00","end":"12:00"}], ... } para domingo..sábado.
+model WorkSchedule {
+  id          String   @id @default(cuid())
+  name        String   @unique
+  description String?
+  weekdays    Json
+  holidays    Json
+  isDefault   Boolean  @default(false)
+  active      Boolean  @default(true)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  settings Settings? @relation("DefaultSchedule")
+
+  @@index([isDefault, active])
+}
+
+/// Feriados cadastrados por data. Afetam o calendário e o horário de expediente.
+model Holiday {
+  id        String   @id @default(cuid())
+  date      DateTime @db.Date @unique
+  name      String
+  type      String   @default("Nacional")
+  notes     String?
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([date])
+  @@index([type])
+}
+
+/// Regras de mapeamento grupo do Active Directory → perfil no sistema.
+model AdGroupRule {
+  id        String   @id @default(cuid())
+  groupName String   @unique
+  role      Role     @default(VIEWER)
+  priority  Int      @default(0)
+  active    Boolean  @default(true)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([active, priority])
 }
 
 /// Uma semana de plantão. weekStart é sempre uma segunda-feira (UTC, date-only).

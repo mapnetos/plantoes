@@ -66,7 +66,8 @@ app.use(
 
 app.use(globalLimiter);
 app.use(noStore);
-app.use(express.urlencoded({ extended: false, limit: "64kb", parameterLimit: 100 }));
+// 1 MB permite o envio da logo em data URI (máx. 300 KB) sem abrir demais o parser.
+app.use(express.urlencoded({ extended: false, limit: "1mb", parameterLimit: 100 }));
 app.use(express.json({ limit: "64kb" }));
 app.use(sessionMiddleware);
 app.use(csrfProtection);

@@ -9,12 +9,34 @@
     <title><%= typeof title !== "undefined" ? title : appName %> · <%= appName %></title>
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
     <link rel="stylesheet" href="/css/app.css" />
+    <style nonce="<%= cspNonce %>">
+      :root {
+        --brand: <%= brandingPalette.brand %>;
+        --brand-strong: <%= brandingPalette.brandStrong %>;
+        --brand-soft: <%= brandingPalette.brandSoft %>;
+        --teal: <%= brandingPalette.accent %>;
+        --accent-soft: <%= brandingPalette.accentSoft %>;
+        --navy: <%= brandingPalette.sidebar %>;
+        --navy-2: <%= brandingPalette.sidebarStrong %>;
+      }
+      [data-theme="dark"] {
+        --brand: <%= brandingPalette.brandDark %>;
+        --brand-strong: <%= brandingPalette.brandDark %>;
+        --brand-soft: <%= brandingPalette.brandSoftDark %>;
+        --teal: <%= brandingPalette.accent %>;
+        --navy: <%= brandingPalette.sidebar %>;
+        --navy-2: <%= brandingPalette.sidebarStrong %>;
+      }
+    </style>
     <script nonce="<%= cspNonce %>">
       (function () {
         try {
-          var saved = localStorage.getItem("plantoes-theme");
-          if (saved === "dark" || saved === "light") {
-            document.documentElement.dataset.theme = saved;
+          var theme = localStorage.getItem("plantoes-theme");
+          if (theme === "dark" || theme === "light") {
+            document.documentElement.dataset.theme = theme;
+          }
+          if (localStorage.getItem("plantoes-sidebar") === "collapsed") {
+            document.documentElement.dataset.sidebar = "collapsed";
           }
         } catch (error) {}
       })();
@@ -36,7 +58,7 @@
 
         <footer class="app-footer">
           <span><%= companyName %> · <%= appName %> v<%= appVersion %></span>
-          <span>Escala semanal · troca aos domingos</span>
+          <span>Escala semanal · troca <%= branding.handoffLabel %></span>
         </footer>
       </div>
     </div>

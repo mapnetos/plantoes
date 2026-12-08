@@ -9,6 +9,25 @@
     <title><%= typeof title !== "undefined" ? title : "Entrar" %> · <%= appName %></title>
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
     <link rel="stylesheet" href="/css/app.css" />
+    <style nonce="<%= cspNonce %>">
+      :root {
+        --brand: <%= brandingPalette.brand %>;
+        --brand-strong: <%= brandingPalette.brandStrong %>;
+        --brand-soft: <%= brandingPalette.brandSoft %>;
+        --teal: <%= brandingPalette.accent %>;
+        --accent-soft: <%= brandingPalette.accentSoft %>;
+        --navy: <%= brandingPalette.sidebar %>;
+        --navy-2: <%= brandingPalette.sidebarStrong %>;
+      }
+      [data-theme="dark"] {
+        --brand: <%= brandingPalette.brandDark %>;
+        --brand-strong: <%= brandingPalette.brandDark %>;
+        --brand-soft: <%= brandingPalette.brandSoftDark %>;
+        --teal: <%= brandingPalette.accent %>;
+        --navy: <%= brandingPalette.sidebar %>;
+        --navy-2: <%= brandingPalette.sidebarStrong %>;
+      }
+    </style>
     <script nonce="<%= cspNonce %>">
       (function () {
         try {
@@ -25,13 +44,17 @@
       <section class="auth-brand" aria-label="Sobre o sistema">
         <div class="auth-brand-inner">
           <div class="brand brand--auth">
-            <span class="brand-mark" aria-hidden="true">
-              <svg viewBox="0 0 48 48" fill="none" role="img">
-                <path d="M24 4 41 10v12c0 10.6-7.1 18.8-17 22C14.1 40.8 7 32.6 7 22V10L24 4Z" fill="currentColor" opacity=".16"/>
-                <path d="M24 7.2 38 12.2v9.9c0 8.8-5.7 15.7-14 18.7-8.3-3-14-9.9-14-18.7v-9.9L24 7.2Z" stroke="currentColor" stroke-width="2"/>
-                <path d="M16 20h16M16 27h10" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
-                <circle cx="32" cy="29" r="5" fill="currentColor"/>
-              </svg>
+            <span class="brand-mark brand-mark--auth" aria-hidden="true">
+              <% if (branding && branding.logoUrl) { %>
+                <img src="<%= branding.logoUrl %>" alt="" />
+              <% } else { %>
+                <svg viewBox="0 0 48 48" fill="none" role="img">
+                  <path d="M24 4 41 10v12c0 10.6-7.1 18.8-17 22C14.1 40.8 7 32.6 7 22V10L24 4Z" fill="currentColor" opacity=".16"/>
+                  <path d="M24 7.2 38 12.2v9.9c0 8.8-5.7 15.7-14 18.7-8.3-3-14-9.9-14-18.7v-9.9L24 7.2Z" stroke="currentColor" stroke-width="2"/>
+                  <path d="M16 20h16M16 27h10" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+                  <circle cx="32" cy="29" r="5" fill="currentColor"/>
+                </svg>
+              <% } %>
             </span>
             <div>
               <strong><%= companyName %></strong>

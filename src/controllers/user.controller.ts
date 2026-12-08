@@ -24,6 +24,8 @@ interface UserFormValues {
   email: string;
   role: string;
   active: boolean;
+  authSource: string;
+  adUsername: string;
 }
 
 function valuesFromBody(body: Record<string, unknown>, fallbackRole = "VIEWER"): UserFormValues {
@@ -32,6 +34,8 @@ function valuesFromBody(body: Record<string, unknown>, fallbackRole = "VIEWER"):
     email: formString(body, "email"),
     role: formString(body, "role", fallbackRole),
     active: formCheckbox(body, "active"),
+    authSource: formString(body, "authSource", "LOCAL"),
+    adUsername: formString(body, "adUsername"),
   };
 }
 
@@ -70,7 +74,14 @@ export async function index(req: Request, res: Response): Promise<void> {
 export async function newForm(_req: Request, res: Response): Promise<void> {
   renderUserForm(res, {
     mode: "create",
-    values: { name: "", email: "", role: "VIEWER", active: true },
+    values: {
+      name: "",
+      email: "",
+      role: "VIEWER",
+      active: true,
+      authSource: "LOCAL",
+      adUsername: "",
+    },
   });
 }
 
@@ -129,6 +140,8 @@ export async function editForm(req: Request, res: Response): Promise<void> {
       email: user.email,
       role: user.role,
       active: user.active,
+      authSource: user.authSource,
+      adUsername: user.adUsername ?? "",
     },
   });
 }
@@ -235,7 +248,14 @@ export async function resetPassword(req: Request, res: Response): Promise<void> 
       status: 422,
       mode: "edit",
       userId,
-      values: { name: user.name, email: user.email, role: user.role, active: user.active },
+      values: {
+        name: user.name,
+        email: user.email,
+        role: user.role,
+        active: user.active,
+        authSource: user.authSource,
+        adUsername: user.adUsername ?? "",
+      },
       passwordError: errors.password ?? "Informe uma senha válida.",
     });
     return;

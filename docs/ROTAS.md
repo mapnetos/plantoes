@@ -17,6 +17,7 @@ Todas as rotas da aplicação usam o prefixo `/`. Rotas autenticadas passam por 
 | Método | Caminho                     | Permissão | Descrição                                                       |
 | ------ | --------------------------- | --------- | --------------------------------------------------------------- |
 | GET    | `/healthz`                  | Público   | Verifica a conexão com o banco. Retorna `200` ou `503` em JSON. |
+| GET    | `/branding/logo`            | Público   | Serve a logo cadastrada (PNG/JPEG/WEBP/GIF) com cache curto.    |
 | GET    | `/.well-known/security.txt` | Público   | Contato de segurança no formato padrão.                         |
 | GET    | `/robots.txt`               | Público   | Bloqueia indexação (`Disallow: /`).                             |
 
@@ -43,6 +44,21 @@ Todas as rotas da aplicação usam o prefixo `/`. Rotas autenticadas passam por 
 | GET    | `/dashboard`      | Autenticado | Visão geral da semana atual e próximas.             |
 | GET    | `/calendario`     | Autenticado | Calendário mensal (`?year=2026&month=12`).          |
 | GET    | `/calendario/ano` | Autenticado | Calendário anual (`?year=2026`).                    |
+
+### Módulo Plantões
+
+| Método | Caminho                          | Permissão   | Descrição                                           |
+| ------ | -------------------------------- | ----------- | --------------------------------------------------- |
+| GET    | `/plantoes`                      | Autenticado | Visão do módulo, atalhos e resumo da escala padrão. |
+| GET    | `/plantoes/feriados`             | Autenticado | Lista feriados do ano (`?year=2026`).               |
+| POST   | `/plantoes/feriados/importar`    | Admin       | Importa CSV de feriados.                            |
+| POST   | `/plantoes/feriados`             | Admin       | Cria/atualiza um feriado manualmente.               |
+| POST   | `/plantoes/feriados/:id/excluir` | Admin       | Remove um feriado.                                  |
+| GET    | `/plantoes/escalas`              | Autenticado | Lista escalas de horário (`?editar=id`).            |
+| POST   | `/plantoes/escalas`              | Admin       | Cria escala de horário.                             |
+| POST   | `/plantoes/escalas/:id`          | Admin       | Atualiza escala de horário.                         |
+| POST   | `/plantoes/escalas/:id/padrao`   | Admin       | Define a escala como padrão.                        |
+| POST   | `/plantoes/escalas/:id/excluir`  | Admin       | Exclui escala não utilizada.                        |
 
 ### Escala
 
@@ -71,10 +87,15 @@ Todas as rotas da aplicação usam o prefixo `/`. Rotas autenticadas passam por 
 
 ### Configurações
 
-| Método | Caminho          | Permissão | Descrição                                 |
-| ------ | ---------------- | --------- | ----------------------------------------- |
-| GET    | `/configuracoes` | Admin     | Configuração da escala e da empresa.      |
-| POST   | `/configuracoes` | Admin     | Atualiza âncora, horário, setores e nome. |
+| Método | Caminho                                | Permissão | Descrição                                   |
+| ------ | -------------------------------------- | --------- | ------------------------------------------- |
+| GET    | `/configuracoes`                       | Admin     | Identidade, logo, paleta, âncora e AD.      |
+| POST   | `/configuracoes`                       | Admin     | Atualiza identidade, cores, âncora e troca. |
+| POST   | `/configuracoes/ad`                    | Admin     | Salva configuração do Active Directory.     |
+| POST   | `/configuracoes/ad/testar`             | Admin     | Testa bind e leitura do LDAP.               |
+| POST   | `/configuracoes/ad/importar`           | Admin     | Importa/atualiza usuários do AD.            |
+| POST   | `/configuracoes/ad/grupos`             | Admin     | Cria/atualiza regra grupo → perfil.         |
+| POST   | `/configuracoes/ad/grupos/:id/excluir` | Admin     | Remove regra grupo → perfil.                |
 
 ### Usuários
 

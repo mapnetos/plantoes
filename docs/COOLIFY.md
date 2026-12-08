@@ -165,7 +165,18 @@ SEED_TECH_4_NAME=Rodger
 SEED_SECTOR_A=Equipe A
 SEED_SECTOR_B=Equipe B
 RUN_SEED=true
+
+# Opcional: bootstrap do Active Directory (pode ser feito depois na interface)
+# AD_URL=ldap://192.168.254.111:389
+# AD_BASE_DN=DC=lansoft,DC=local
+# AD_BIND_DN=lansoft\administrator
+# AD_BIND_PASSWORD=senha-da-conta-de-servico
+# AD_LOGIN_DOMAIN=lansoft.local
 ```
+
+> **Active Directory:** o container precisa alcançar o controlador de domínio na porta 389/636.
+> Prefira configurar pela interface em **Configurações → Active Directory**, onde é possível testar
+> a conexão e importar os usuários. Detalhes em [ACTIVE-DIRECTORY.md](ACTIVE-DIRECTORY.md).
 
 ### O que cada grupo faz
 
@@ -249,10 +260,12 @@ Configuração equivalente, se preferir o painel:
 4. Entre com `ADMIN_EMAIL` e `ADMIN_PASSWORD`.
 5. O sistema exige a troca da senha no primeiro acesso.
 6. Abra **Configurações** e **Técnicos** para revisar:
-   - nome da empresa;
+   - nome da empresa, logo e paleta;
    - âncora do rodízio (`2026-11-30`);
-   - horário da passagem (`12:00`);
+   - dia/horário da passagem (padrão segunda às `10:00`);
    - nome real do “Técnico 2”;
+   - escala de horário padrão;
+   - feriados do ano;
    - cores e ordem.
 
 ## Passo 7 — Depois do primeiro deploy

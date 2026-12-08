@@ -1,10 +1,18 @@
 <div class="page-heading">
   <div>
     <p class="eyebrow">Administração</p>
-    <h2>Configurações da escala</h2>
-    <p class="page-subtitle">Defina a âncora do rodízio e as regras de negócio.</p>
+    <h2>Configurações do módulo</h2>
+    <p class="page-subtitle">Identidade visual, rodízio, escalas de horário, feriados e Active Directory.</p>
+  </div>
+  <div class="page-actions">
+    <a class="btn btn-light" href="/plantoes">
+      <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M4 5h6v6H4V5Zm10 0h6v6h-6V5ZM4 14h6v6H4v-6Zm10 0h6v6h-6v-6Z" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/></svg>
+      Abrir módulo
+    </a>
   </div>
 </div>
+
+<%- include("../partials/settings-tabs") %>
 
 <% if (formError) { %>
   <div class="alert alert--error" role="alert">
@@ -31,15 +39,17 @@
   </div>
 <% } %>
 
-<form method="post" action="/configuracoes" class="form-layout">
+<form method="post" action="/configuracoes" class="form-layout" data-branding-form>
   <input type="hidden" name="_csrf" value="<%= csrfToken %>" />
+  <input type="hidden" name="logoData" value="" data-logo-data />
+  <input type="hidden" name="themePreset" value="<%= values.themePreset %>" data-theme-preset />
 
   <div class="form-main">
     <section class="card form-card">
       <div class="card-head">
         <div>
-          <h3>Identidade</h3>
-          <p>Nome exibido no menu e no calendário.</p>
+          <h3>Identidade e logo</h3>
+          <p>Nome exibido no menu, no login e nos calendários, com logo própria.</p>
         </div>
       </div>
 
@@ -47,6 +57,78 @@
         <label for="companyName">Nome da empresa <span class="req">*</span></label>
         <input id="companyName" name="companyName" type="text" maxlength="120" required value="<%= values.companyName %>" aria-invalid="<%= fieldErrors.companyName ? 'true' : 'false' %>" />
         <% if (fieldErrors.companyName) { %><p class="field-error"><%= fieldErrors.companyName %></p><% } %>
+      </div>
+
+      <div class="logo-field">
+        <div class="logo-preview" data-logo-preview>
+          <% if (branding.logoUrl) { %>
+            <img src="<%= branding.logoUrl %>" alt="Logo atual">
+          <% } else { %>
+            <span class="logo-preview-placeholder">Logo</span>
+          <% } %>
+        </div>
+        <div class="logo-controls">
+          <label class="btn btn-light btn-sm logo-upload">
+            <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M12 16V4m0 0L7 9m5-5 5 5M4 16v3a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-3" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            Enviar imagem
+            <input type="file" accept="image/png,image/jpeg,image/webp,image/gif" data-logo-input hidden />
+          </label>
+          <% if (branding.logoUrl) { %>
+            <label class="check-row check-row--inline">
+              <input type="checkbox" name="removeLogo" />
+              <span>Remover logo</span>
+            </label>
+          <% } %>
+          <p class="field-hint">PNG, JPEG, WEBP ou GIF com até 300 KB. A imagem fica salva no banco.</p>
+          <% if (fieldErrors.logoData) { %><p class="field-error"><%= fieldErrors.logoData %></p><% } %>
+        </div>
+      </div>
+
+      <div class="field">
+        <label for="logoUrl">Ou informe uma URL pública da logo</label>
+        <input id="logoUrl" name="logoUrl" type="url" maxlength="500" placeholder="https://…/logo.png" value="<%= values.logoUrl %>" aria-invalid="<%= fieldErrors.logoUrl ? 'true' : 'false' %>" />
+        <p class="field-hint">Se você enviar um arquivo, ele tem prioridade sobre a URL.</p>
+        <% if (fieldErrors.logoUrl) { %><p class="field-error"><%= fieldErrors.logoUrl %></p><% } %>
+      </div>
+    </section>
+
+    <section class="card form-card">
+      <div class="card-head">
+        <div>
+          <h3>Paleta de cores</h3>
+          <p>Escolha um preset ou personalize as cores do sistema.</p>
+        </div>
+      </div>
+
+      <div class="brand-presets" role="group" aria-label="Presets de cores">
+        <% brandPresets.forEach(function(preset) { %>
+          <button class="brand-preset <%= values.themePreset === preset.id ? "is-selected" : "" %>" type="button" data-brand-preset="<%= preset.id %>" data-primary="<%= preset.primary %>" data-accent="<%= preset.accent %>" data-sidebar="<%= preset.sidebar %>" title="<%= preset.name %>">
+            <span class="brand-preset-swatches">
+              <span style="background: <%= preset.primary %>;"></span>
+              <span style="background: <%= preset.accent %>;"></span>
+              <span style="background: <%= preset.sidebar %>;"></span>
+            </span>
+            <span><%= preset.name %></span>
+          </button>
+        <% }) %>
+      </div>
+
+      <div class="form-grid">
+        <div class="field">
+          <label for="primaryColor">Cor principal</label>
+          <input id="primaryColor" name="primaryColor" type="color" value="<%= values.primaryColor %>" aria-invalid="<%= fieldErrors.primaryColor ? 'true' : 'false' %>" />
+          <% if (fieldErrors.primaryColor) { %><p class="field-error"><%= fieldErrors.primaryColor %></p><% } else { %><p class="field-hint">Botões, links e destaques.</p><% } %>
+        </div>
+        <div class="field">
+          <label for="accentColor">Cor de apoio</label>
+          <input id="accentColor" name="accentColor" type="color" value="<%= values.accentColor %>" aria-invalid="<%= fieldErrors.accentColor ? 'true' : 'false' %>" />
+          <% if (fieldErrors.accentColor) { %><p class="field-error"><%= fieldErrors.accentColor %></p><% } else { %><p class="field-hint">Menu lateral, ícones e detalhes.</p><% } %>
+        </div>
+        <div class="field">
+          <label for="sidebarColor">Cor do menu lateral</label>
+          <input id="sidebarColor" name="sidebarColor" type="color" value="<%= values.sidebarColor %>" aria-invalid="<%= fieldErrors.sidebarColor ? 'true' : 'false' %>" />
+          <% if (fieldErrors.sidebarColor) { %><p class="field-error"><%= fieldErrors.sidebarColor %></p><% } else { %><p class="field-hint">Fundo do menu e cartões escuros.</p><% } %>
+        </div>
       </div>
     </section>
 
@@ -78,13 +160,23 @@
         </div>
 
         <div class="field">
-          <label for="handoffTime">Horário da passagem (domingo) <span class="req">*</span></label>
+          <label for="handoffWeekday">Dia da passagem <span class="req">*</span></label>
+          <select id="handoffWeekday" name="handoffWeekday" required class="select">
+            <% weekdayLabels.forEach(function(label, index) { %>
+              <option value="<%= index %>" <%= values.handoffWeekday === index ? "selected" : "" %>><%= label %></option>
+            <% }) %>
+          </select>
+          <% if (fieldErrors.handoffWeekday) { %><p class="field-error"><%= fieldErrors.handoffWeekday %></p><% } %>
+        </div>
+
+        <div class="field">
+          <label for="handoffTime">Horário da passagem <span class="req">*</span></label>
           <input id="handoffTime" name="handoffTime" type="time" required value="<%= values.handoffTime %>" aria-invalid="<%= fieldErrors.handoffTime ? 'true' : 'false' %>" />
-          <p class="field-hint">A semana vai de segunda até domingo neste horário.</p>
+          <p class="field-hint">O próximo técnico assume neste dia e horário.</p>
           <% if (fieldErrors.handoffTime) { %><p class="field-error"><%= fieldErrors.handoffTime %></p><% } %>
         </div>
 
-        <div class="field field--check">
+        <div class="field field--check field--span2">
           <label class="check-row">
             <input type="checkbox" name="avoidSameSector" <%= values.avoidSameSector ? "checked" : "" %> />
             <span>
@@ -143,7 +235,7 @@
         <strong>Como o rodízio funciona</strong>
         <p>
           A partir da data âncora, cada semana recebe o próximo técnico da lista.
-          Ao chegar ao fim, o ciclo recomeça. A passagem acontece no domingo.
+          Ao chegar ao fim, o ciclo recomeça.
         </p>
       </div>
     </div>
@@ -162,12 +254,221 @@
     <div class="info-panel info-panel--vertical">
       <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="12" cy="12" r="9" stroke="currentColor" stroke-width="1.7"/><path d="M12 11v5m0-8h.01" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
       <div>
-        <strong>Exemplo</strong>
+        <strong>Escalas de horário</strong>
         <p>
-          Se François começou em 30/11/2026 e a ordem é François → Técnico 2 → Diniz → Rodger,
-          a semana de 07/12/2026 fica com Técnico 2.
+          O expediente por dia da semana e a cobertura de feriados ficam em
+          <a href="/plantoes/escalas">Escalas de horário</a>. O modelo real já vem cadastrado.
         </p>
       </div>
     </div>
   </aside>
 </form>
+
+<section class="card settings-section" id="active-directory">
+  <div class="card-head">
+    <div>
+      <h3>Active Directory</h3>
+      <p>Importe usuários do domínio e mapeie grupos para perfis de acesso.</p>
+    </div>
+    <span class="badge <%= adValues.adEnabled ? "badge-success" : "badge-muted" %>">
+      <%= adValues.adEnabled ? "Integração ativa" : "Desativada" %>
+    </span>
+  </div>
+
+  <% if (adError) { %>
+    <div class="alert alert--error settings-alert" role="alert"><span class="alert-text"><%= adError %></span></div>
+  <% } %>
+
+  <div class="settings-section-body">
+    <form method="post" action="/configuracoes/ad" class="form-grid">
+      <input type="hidden" name="_csrf" value="<%= csrfToken %>" />
+
+      <div class="field field--span2 field--check">
+        <label class="check-row">
+          <input type="checkbox" name="adEnabled" <%= adValues.adEnabled ? "checked" : "" %> />
+          <span>
+            <strong>Habilitar autenticação e importação via Active Directory</strong>
+            <small>Usuários importados entram com a senha da rede; contas locais continuam funcionando.</small>
+          </span>
+        </label>
+      </div>
+
+      <div class="field field--span2">
+        <label for="adUrl">URL do LDAP</label>
+        <input id="adUrl" name="adUrl" type="text" placeholder="ldap://192.168.254.111:389" value="<%= adValues.adUrl %>" aria-invalid="<%= adErrors.adUrl ? 'true' : 'false' %>" />
+        <p class="field-hint">Use <span class="mono">ldap://</span> na porta 389 ou <span class="mono">ldaps://</span> na 636.</p>
+        <% if (adErrors.adUrl) { %><p class="field-error"><%= adErrors.adUrl %></p><% } %>
+      </div>
+
+      <div class="field">
+        <label for="adBaseDn">Base DN</label>
+        <input id="adBaseDn" name="adBaseDn" type="text" placeholder="DC=lansoft,DC=local" value="<%= adValues.adBaseDn %>" />
+        <% if (adErrors.adBaseDn) { %><p class="field-error"><%= adErrors.adBaseDn %></p><% } %>
+      </div>
+
+      <div class="field">
+        <label for="adLoginDomain">Domínio de login</label>
+        <input id="adLoginDomain" name="adLoginDomain" type="text" placeholder="lansoft.local" value="<%= adValues.adLoginDomain %>" />
+        <p class="field-hint">Usado para montar e-mails quando o usuário não tem <span class="mono">mail</span>.</p>
+      </div>
+
+      <div class="field">
+        <label for="adBindDn">Usuário de bind</label>
+        <input id="adBindDn" name="adBindDn" type="text" placeholder="lansoft\administrator" value="<%= adValues.adBindDn %>" />
+        <% if (adErrors.adBindDn) { %><p class="field-error"><%= adErrors.adBindDn %></p><% } %>
+      </div>
+
+      <div class="field">
+        <label for="adBindPassword">Senha de bind</label>
+        <input id="adBindPassword" name="adBindPassword" type="password" autocomplete="new-password" placeholder="<%= adValues.hasBindPassword ? '•••••••• (mantida)' : 'Informe a senha' %>" />
+        <p class="field-hint">Armazenada criptografada. Deixe em branco para manter a senha atual.</p>
+        <% if (adErrors.adBindPassword) { %><p class="field-error"><%= adErrors.adBindPassword %></p><% } %>
+      </div>
+
+      <div class="field">
+        <label for="adUserDnTemplate">Template de DN do usuário (opcional)</label>
+        <input id="adUserDnTemplate" name="adUserDnTemplate" type="text" placeholder="lansoft\{username}" value="<%= adValues.adUserDnTemplate %>" />
+        <p class="field-hint">Alternativa quando não há conta de bind. Use <span class="mono">{username}</span>.</p>
+      </div>
+
+      <div class="field">
+        <label for="adUserFilter">Filtro LDAP de usuários</label>
+        <input id="adUserFilter" name="adUserFilter" type="text" placeholder="(&(objectCategory=person)(objectClass=user))" value="<%= adValues.adUserFilter %>" />
+      </div>
+
+      <div class="field">
+        <label for="adDefaultRole">Perfil padrão sem grupo mapeado</label>
+        <select id="adDefaultRole" name="adDefaultRole" class="select">
+          <option value="VIEWER" <%= adValues.adDefaultRole === "VIEWER" ? "selected" : "" %>>Visualizador</option>
+          <option value="EDITOR" <%= adValues.adDefaultRole === "EDITOR" ? "selected" : "" %>>Editor</option>
+          <option value="ADMIN" <%= adValues.adDefaultRole === "ADMIN" ? "selected" : "" %>>Administrador</option>
+        </select>
+      </div>
+
+      <div class="form-actions form-actions--horizontal field--span2">
+        <button class="btn btn-primary" type="submit" data-submit-button>Salvar Active Directory</button>
+      </div>
+    </form>
+
+    <div class="ad-actions">
+      <form method="post" action="/configuracoes/ad/testar">
+        <input type="hidden" name="_csrf" value="<%= csrfToken %>" />
+        <button class="btn btn-light" type="submit">
+          <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M20 12a8 8 0 1 1-2.3-5.7M20 4v5h-5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          Testar conexão
+        </button>
+      </form>
+      <form method="post" action="/configuracoes/ad/importar" data-confirm="Importar/atualizar usuários do Active Directory agora?">
+        <input type="hidden" name="_csrf" value="<%= csrfToken %>" />
+        <button class="btn btn-dark" type="submit">
+          <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M12 4v11m0 0 4-4m-4 4-4-4M4 19h16" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          Importar usuários
+        </button>
+      </form>
+      <span class="muted">Salve a configuração antes de testar ou importar.</span>
+    </div>
+
+    <div class="ad-rules">
+      <div class="card-head card-head--inner">
+        <div>
+          <h4>Grupos do AD → perfis</h4>
+          <p>A regra de maior prioridade define o perfil. O nome do grupo ignora acentos e maiúsculas.</p>
+        </div>
+      </div>
+
+      <% if (adRules.length === 0) { %>
+        <div class="empty-inline">Nenhuma regra cadastrada. Todos os importados entram com o perfil padrão.</div>
+      <% } else { %>
+        <div class="table-wrap">
+          <table class="table table--compact">
+            <thead>
+              <tr><th>Grupo</th><th>Perfil</th><th>Prioridade</th><th>Status</th><th class="th-actions">Ações</th></tr>
+            </thead>
+            <tbody>
+              <% adRules.forEach(function(rule) { %>
+                <tr>
+                  <td data-label="Grupo"><span class="mono"><%= rule.groupName %></span></td>
+                  <td data-label="Perfil"><span class="badge <%= rule.role === "ADMIN" ? "badge-violet" : rule.role === "EDITOR" ? "badge-blue" : "badge-soft" %>"><%= roleLabels[rule.role] %></span></td>
+                  <td data-label="Prioridade"><%= rule.priority %></td>
+                  <td data-label="Status"><span class="badge <%= rule.active ? "badge-success" : "badge-muted" %>"><%= rule.active ? "Ativa" : "Inativa" %></span></td>
+                  <td class="td-actions" data-label="Ações">
+                    <form method="post" action="/configuracoes/ad/grupos/<%= rule.id %>/excluir" data-confirm="Remover a regra do grupo <%= rule.groupName %>?">
+                      <input type="hidden" name="_csrf" value="<%= csrfToken %>" />
+                      <button class="icon-btn icon-btn--danger" type="submit" title="Remover" aria-label="Remover regra <%= rule.groupName %>">
+                        <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M5 7h14M10 11v6m4-6v6M6 7l1 13h10l1-13M9 7V4h6v3" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                      </button>
+                    </form>
+                  </td>
+                </tr>
+              <% }) %>
+            </tbody>
+          </table>
+        </div>
+      <% } %>
+
+      <form method="post" action="/configuracoes/ad/grupos" class="ad-rule-form">
+        <input type="hidden" name="_csrf" value="<%= csrfToken %>" />
+        <div class="field">
+          <label for="groupName">Grupo do AD</label>
+          <input id="groupName" name="groupName" type="text" required maxlength="200" placeholder="LADMI_LANSOFT" />
+        </div>
+        <div class="field">
+          <label for="ruleRole">Perfil</label>
+          <select id="ruleRole" name="role" class="select">
+            <option value="VIEWER">Visualizador</option>
+            <option value="EDITOR">Editor</option>
+            <option value="ADMIN">Administrador</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="priority">Prioridade</label>
+          <input id="priority" name="priority" type="number" min="0" max="999" value="10" />
+        </div>
+        <div class="field field--check">
+          <label class="check-row check-row--inline">
+            <input type="checkbox" name="active" checked />
+            <span>Ativa</span>
+          </label>
+        </div>
+        <button class="btn btn-primary btn-sm" type="submit" data-submit-button>Adicionar/atualizar</button>
+      </form>
+    </div>
+
+    <div class="info-panel info-panel--vertical">
+      <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M12 3 4 7v5c0 5 3.4 9.3 8 10 4.6-.7 8-5 8-10V7l-8-4Z" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/><path d="M9 12l2 2 4-4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      <div>
+        <strong>Como a importação funciona</strong>
+        <p>
+          O sistema usa a conta de bind para consultar os usuários, confere a senha do usuário
+          em um bind próprio e aplica as regras de grupo. Usuários desativados no AD são ignorados.
+          A senha de bind é criptografada com a chave de sessão da aplicação.
+        </p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="card settings-section">
+  <div class="card-head">
+    <div>
+      <h3>Escalas de horário</h3>
+      <p>Expediente por dia da semana e cobertura de feriados.</p>
+    </div>
+    <a class="link-arrow" href="/plantoes/escalas">Gerenciar escalas</a>
+  </div>
+  <div class="settings-section-body">
+    <% if (schedules.length === 0) { %>
+      <div class="empty-inline">Nenhuma escala cadastrada. <a href="/plantoes/escalas">Criar a escala padrão</a>.</div>
+    <% } else { %>
+      <div class="schedule-chip-list">
+        <% schedules.forEach(function(schedule) { %>
+          <a class="schedule-chip <%= schedule.isDefault ? "is-default" : "" %>" href="/plantoes/escalas?editar=<%= schedule.id %>">
+            <strong><%= schedule.name %></strong>
+            <% if (schedule.isDefault) { %><span class="badge badge-success">Padrão</span><% } %>
+            <% if (!schedule.active) { %><span class="badge badge-muted">Inativa</span><% } %>
+          </a>
+        <% }) %>
+      </div>
+    <% } %>
+  </div>
+</section>

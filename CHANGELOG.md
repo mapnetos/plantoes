@@ -4,6 +4,50 @@ Todas as mudanças relevantes do projeto são registradas aqui.
 O formato segue [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/) e o projeto usa
 [Versionamento Semântico](https://semver.org/lang/pt-BR/).
 
+## [1.1.0] - 2026-12-09
+
+### Adicionado
+
+- **Identidade visual configurável**: upload de logo (armazenada no banco), URL alternativa,
+  presets de paleta e cores principal, de apoio e do menu lateral.
+- **Menu de módulos**: seção **Plantões** com submenus para visão do módulo, calendários,
+  escala do ano, feriados e escalas de horário. Estrutura preparada para novos módulos.
+- **Escalas de horário configuráveis** (`WorkSchedule`): intervalos por dia da semana, intervalos
+  de almoço, cobertura de feriados, presets (modelo real, 24×7, comercial e estendido), criação,
+  edição, exclusão e definição da escala padrão.
+- **Modelo real pré-cadastrado**: segunda a sexta 10–12 e 14–20; sábado 8–12 e 15–17;
+  domingo/feriados 8–12; passagem de plantão às segundas às 10h.
+- **Cadastro de feriados** (`Holiday`) com importação de CSV no formato
+  `data,dia_semana,feriado,tipo`, aceitando `dd/mm/aaaa` ou `aaaa-mm-dd`, edição manual,
+  filtro por ano e exclusão.
+- **Calendário integrado aos feriados e horários**: destaque de feriados, expediente do dia,
+  nomes dos técnicos em chips flutuantes e painel de detalhes fixo (acompanha o scroll) com
+  fechamento por “X”, Esc ou clique fora, responsivo em formato de bottom sheet no mobile.
+- **Domingo como primeira coluna** nos calendários mensal e anual.
+- **Active Directory / LDAP** (`ldapts`): configuração de URL, base DN, bind, filtro, domínio,
+  perfil padrão, teste de conexão, importação de usuários e regras grupo → perfil, com
+  criptografia AES-256-GCM da senha de bind usando a chave de sessão.
+- Regras iniciais: `LADMI_LANSOFT` → Administrador e `n1_sustentacao` → Visualizador.
+- Login por e-mail ou usuário do AD; usuários importados autenticam com a senha da rede.
+- Variáveis opcionais `AD_*` para bootstrap da integração.
+- Migração `20261209000000_branding_escalas_feriados_ad`.
+
+### Alterado
+
+- Sidebar agora recolhe para o modo somente ícones pelo “X” em telas grandes, com estado
+  persistido; o botão de três traços fica restrito a telas menores (até 900 px).
+- Horário padrão de passagem passou a ser **segunda-feira às 10:00** (ajustável).
+- Calendário mensal passa a exibir o expediente de cada dia e a marcar a virada semanal na segunda.
+- Rodapé e painel exibem o dia/horário de troca configurado, em vez de texto fixo de domingo.
+- Tela de usuários identifica contas do Active Directory e oculta a redefinição de senha local.
+- Documentação atualizada e nova página dedicada ao Active Directory.
+
+### Corrigido
+
+- Nomes dos colaboradores não ficavam visíveis de forma responsiva no calendário.
+- Ordem dos dias no calendário começava na segunda-feira.
+- Menu lateral não tinha recolhimento por ícones e exibia o botão mobile em telas grandes.
+
 ## [1.0.1] - 2026-12-08
 
 ### Corrigido

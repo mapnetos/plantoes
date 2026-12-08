@@ -31,7 +31,8 @@ export const helmetMiddleware = helmet({
         (_req, res) => `'nonce-${((res as unknown as Response).locals.cspNonce as string) ?? ""}'`,
       ],
       styleSrc: ["'self'", "'unsafe-inline'"],
-      imgSrc: ["'self'", "data:"],
+      // URLs https são permitidas para logo externa; data: cobre o upload local.
+      imgSrc: ["'self'", "data:", "https:"],
       fontSrc: ["'self'", "data:"],
       connectSrc: ["'self'"],
       objectSrc: ["'none'"],

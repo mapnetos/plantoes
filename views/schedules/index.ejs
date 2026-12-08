@@ -1,0 +1,196 @@
+<div class="page-heading">
+  <div>
+    <p class="eyebrow">Módulo Plantões</p>
+    <h2>Escalas de horário</h2>
+    <p class="page-subtitle">Defina o expediente por dia da semana, intervalos de almoço e cobertura de feriados.</p>
+  </div>
+  <div class="page-actions">
+    <% if (editingId) { %>
+      <a class="btn btn-light" href="/plantoes/escalas">Nova escala</a>
+    <% } %>
+    <a class="btn btn-light" href="/configuracoes">Configurações</a>
+  </div>
+</div>
+
+<%- include("../partials/settings-tabs") %>
+
+<% if (formError) { %>
+  <div class="alert alert--error" role="alert">
+    <span class="alert-icon" aria-hidden="true">
+      <svg viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="9" stroke="currentColor" stroke-width="1.8"/><path d="M12 7v6m0 4h.01" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+    </span>
+    <span class="alert-text"><%= formError %></span>
+  </div>
+<% } %>
+
+<section class="card">
+  <div class="card-head">
+    <div>
+      <h3>Escalas cadastradas</h3>
+      <p>A escala padrão é usada no calendário e nos horários exibidos por dia.</p>
+    </div>
+  </div>
+
+  <% if (schedules.length === 0) { %>
+    <div class="empty-inline">Nenhuma escala cadastrada. Use o formulário abaixo para criar a primeira.</div>
+  <% } else { %>
+    <div class="schedule-card-grid">
+      <% schedules.forEach(function(schedule) { %>
+        <article class="schedule-card <%= schedule.isDefault ? "is-default" : "" %>">
+          <div class="schedule-card-head">
+            <div>
+              <h4><%= schedule.name %></h4>
+              <p><%= schedule.description || "Sem descrição." %></p>
+            </div>
+            <div class="schedule-card-badges">
+              <% if (schedule.isDefault) { %><span class="badge badge-success">Padrão</span><% } %>
+              <span class="badge <%= schedule.active ? "badge-soft" : "badge-muted" %>"><%= schedule.active ? "Ativa" : "Inativa" %></span>
+            </div>
+          </div>
+
+          <dl class="schedule-days">
+            <% ["0", "1", "2", "3", "4", "5", "6"].forEach(function(key) { %>
+              <% const intervals = (schedule.weekdays && schedule.weekdays[key]) || []; %>
+              <div>
+                <dt><%= weekdayShort[Number(key)] %></dt>
+                <dd>
+                  <% if (intervals.length === 0) { %>
+                    <span class="muted">—</span>
+                  <% } else { %>
+                    <% intervals.forEach(function(interval, index) { %><%= index > 0 ? " · " : "" %><%= interval.start %>–<%= interval.end %><% }) %>
+                  <% } %>
+                </dd>
+              </div>
+            <% }) %>
+            <% const holidayIntervals = schedule.holidays || []; %>
+            <div class="schedule-days-holiday">
+              <dt>Feriado</dt>
+              <dd>
+                <% if (holidayIntervals.length === 0) { %>
+                  <span class="muted">—</span>
+                <% } else { %>
+                  <% holidayIntervals.forEach(function(interval, index) { %><%= index > 0 ? " · " : "" %><%= interval.start %>–<%= interval.end %><% }) %>
+                <% } %>
+              </dd>
+            </div>
+          </dl>
+
+          <div class="schedule-card-actions">
+            <a class="btn btn-light btn-sm" href="/plantoes/escalas?editar=<%= schedule.id %>">Editar</a>
+            <% if (!schedule.isDefault) { %>
+              <form method="post" action="/plantoes/escalas/<%= schedule.id %>/padrao">
+                <input type="hidden" name="_csrf" value="<%= csrfToken %>" />
+                <button class="btn btn-sm btn-ghost" type="submit">Tornar padrão</button>
+              </form>
+              <form method="post" action="/plantoes/escalas/<%= schedule.id %>/excluir" data-confirm="Excluir a escala <%= schedule.name %>?">
+                <input type="hidden" name="_csrf" value="<%= csrfToken %>" />
+                <button class="btn btn-sm btn-danger-ghost" type="submit">Excluir</button>
+              </form>
+            <% } %>
+          </div>
+        </article>
+      <% }) %>
+    </div>
+  <% } %>
+</section>
+
+<section class="card form-card schedule-editor">
+  <div class="card-head">
+    <div>
+      <h3><%= editingId ? "Editar escala" : "Nova escala" %></h3>
+      <p>Informe até três intervalos por dia. Deixe os campos em branco quando não houver expediente.</p>
+    </div>
+    <% if (editingId) { %><span class="badge badge-blue">Editando</span><% } %>
+  </div>
+
+  <form method="post" action="<%= editingId ? `/plantoes/escalas/${editingId}` : "/plantoes/escalas" %>" class="schedule-form">
+    <input type="hidden" name="_csrf" value="<%= csrfToken %>" />
+
+    <div class="schedule-preset-bar">
+      <span class="schedule-preset-label">Aplicar modelo:</span>
+      <% presets.forEach(function(preset) { %>
+        <button class="btn btn-sm btn-light" type="button" data-schedule-preset="<%= preset.id %>" title="<%= preset.description %>">
+          <%= preset.name %>
+        </button>
+      <% }) %>
+      <button class="btn btn-sm btn-ghost" type="button" data-schedule-clear>Limpar horários</button>
+    </div>
+
+    <div class="form-grid">
+      <div class="field">
+        <label for="scheduleName">Nome da escala <span class="req">*</span></label>
+        <input id="scheduleName" name="name" type="text" required maxlength="80" value="<%= values.name %>" />
+      </div>
+      <div class="field">
+        <label for="scheduleDescription">Descrição</label>
+        <input id="scheduleDescription" name="description" type="text" maxlength="200" value="<%= values.description %>" />
+      </div>
+      <div class="field field--check">
+        <label class="check-row">
+          <input type="checkbox" name="isDefault" <%= values.isDefault ? "checked" : "" %> />
+          <span><strong>Escala padrão</strong><small>Usada no calendário e no painel.</small></span>
+        </label>
+      </div>
+      <div class="field field--check">
+        <label class="check-row">
+          <input type="checkbox" name="active" <%= values.active ? "checked" : "" %> />
+          <span><strong>Ativa</strong><small>Disponível para uso.</small></span>
+        </label>
+      </div>
+    </div>
+
+    <div class="schedule-table" role="group" aria-label="Horários por dia da semana">
+      <div class="schedule-table-head">
+        <span>Dia</span>
+        <span>Intervalo 1</span>
+        <span>Intervalo 2</span>
+        <span>Intervalo 3</span>
+      </div>
+
+      <% ["0", "1", "2", "3", "4", "5", "6"].forEach(function(key) { %>
+        <% const intervals = values.weekdays[key] || []; %>
+        <div class="schedule-row">
+          <strong class="schedule-day"><%= weekdayLabels[Number(key)] %></strong>
+          <% for (let index = 0; index < 3; index += 1) { %>
+            <% const interval = intervals[index]; %>
+            <div class="schedule-interval">
+              <label class="sr-only" for="d<%= key %>s<%= index %>"><%= weekdayLabels[Number(key)] %> início <%= index + 1 %></label>
+              <input id="d<%= key %>s<%= index %>" name="d<%= key %>s<%= index %>" type="time" value="<%= interval ? interval.start : "" %>" />
+              <span>até</span>
+              <label class="sr-only" for="d<%= key %>e<%= index %>"><%= weekdayLabels[Number(key)] %> fim <%= index + 1 %></label>
+              <input id="d<%= key %>e<%= index %>" name="d<%= key %>e<%= index %>" type="time" value="<%= interval ? interval.end : "" %>" />
+            </div>
+          <% } %>
+        </div>
+      <% }) %>
+
+      <div class="schedule-row schedule-row--holiday">
+        <strong class="schedule-day">Feriados</strong>
+        <% for (let index = 0; index < 3; index += 1) { %>
+          <% const interval = values.holidays[index]; %>
+          <div class="schedule-interval">
+            <label class="sr-only" for="hs<%= index %>">Feriado início <%= index + 1 %></label>
+            <input id="hs<%= index %>" name="hs<%= index %>" type="time" value="<%= interval ? interval.start : "" %>" />
+            <span>até</span>
+            <label class="sr-only" for="he<%= index %>">Feriado fim <%= index + 1 %></label>
+            <input id="he<%= index %>" name="he<%= index %>" type="time" value="<%= interval ? interval.end : "" %>" />
+          </div>
+        <% } %>
+      </div>
+    </div>
+
+    <p class="field-hint">
+      Formato HH:MM. Use <span class="mono">00:00–23:59</span> para cobertura contínua. Intervalos
+      noturnos que atravessam a meia-noite devem ser representados em dois intervalos.
+    </p>
+
+    <div class="form-actions form-actions--horizontal">
+      <button class="btn btn-primary" type="submit" data-submit-button><%= editingId ? "Salvar escala" : "Criar escala" %></button>
+      <% if (editingId) { %><a class="btn btn-light" href="/plantoes/escalas">Cancelar</a><% } %>
+    </div>
+  </form>
+</section>
+
+<script nonce="<%= cspNonce %>" type="application/json" id="schedule-presets-data">
+  <%- JSON.stringify(presets.map(function(preset) { return { id: preset.id, name: preset.name, description: preset.description, data: preset.data }; })) %>
+</script>

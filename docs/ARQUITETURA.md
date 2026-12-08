@@ -46,15 +46,18 @@ Controllers não acessam o Prisma diretamente, com exceção de consultas trivia
 
 Concentram as regras de negócio:
 
-| Serviço               | Responsabilidade                                         |
-| --------------------- | -------------------------------------------------------- |
-| `rotation.service.ts` | Cálculo puro do rodízio e validação de setores.          |
-| `schedule.service.ts` | Materialização das semanas, ajustes manuais e recálculo. |
-| `settings.service.ts` | Configuração única, âncora e cache do nome da empresa.   |
-| `employee.service.ts` | CRUD, ordem do rodízio e proteção da âncora.             |
-| `auth.service.ts`     | Login, bloqueio, sessão e troca de senha.                |
-| `user.service.ts`     | CRUD de usuários e proteção do último administrador.     |
-| `audit.service.ts`    | Consulta paginada da auditoria.                          |
+| Serviço                   | Responsabilidade                                         |
+| ------------------------- | -------------------------------------------------------- |
+| `rotation.service.ts`     | Cálculo puro do rodízio e validação de setores.          |
+| `schedule.service.ts`     | Materialização das semanas, ajustes manuais e recálculo. |
+| `settings.service.ts`     | Configuração única, âncora, branding e cache.            |
+| `workSchedule.service.ts` | Escalas de horário, presets, intervalos e escala padrão. |
+| `holiday.service.ts`      | CSV, CRUD de feriados e mapa de feriados por período.    |
+| `ad.service.ts`           | LDAP, teste de conexão, importação e regras de grupo.    |
+| `employee.service.ts`     | CRUD, ordem do rodízio e proteção da âncora.             |
+| `auth.service.ts`         | Login local/AD, bloqueio, sessão e troca de senha.       |
+| `user.service.ts`         | CRUD de usuários e proteção do último administrador.     |
+| `audit.service.ts`        | Consulta paginada da auditoria.                          |
 
 ### Views (`views`) e assets (`public`)
 
@@ -62,11 +65,16 @@ EJS com `express-ejs-layouts`:
 
 - `views/layout.ejs`: shell autenticado (sidebar, topbar, conteúdo, rodapé).
 - `views/layouts/auth.ejs`: shell de login/erros não autenticados.
-- `views/partials`: sidebar, topbar, flash e componentes compartilhados.
-- `views/<domínio>`: dashboard, calendário, técnicos, escala, configurações, usuários, auditoria,
-  conta e erros.
-- `public/css/app.css`: design system, tema escuro e impressão.
-- `public/js/app.js`: menu mobile, tema, confirmações, cores, senha e impressão.
+- `views/partials`: sidebar recolhível, topbar, tabs de configuração, popover do calendário e flash.
+- `views/<domínio>`: dashboard, módulo `modules/`, calendário, técnicos, escala, feriados,
+  escalas de horário, configurações, usuários, auditoria, conta e erros.
+- `public/css/app.css`: design system, tema escuro, componentes do módulo e impressão.
+- `public/js/app.js`: sidebar (recolher/expandir), tema, confirmações, logo/paleta, editor de
+  escalas, popover do calendário, senha e impressão.
+
+A paleta é injetada no layout como variáveis CSS (`--brand`, `--teal`, `--navy`), calculadas a partir
+de `Settings.primaryColor`, `accentColor` e `sidebarColor`. A logo é servida por `/branding/logo` a
+partir dos bytes armazenados no banco.
 
 ## Pipeline de uma requisição
 
@@ -100,7 +108,8 @@ O schema está em `prisma/schema.prisma`.
 Contas de acesso. Campos relevantes:
 
 - `email` único;
-- `passwordHash` no formato `scrypt$N$r$p$salt$hash`;
+- `passwordHash` no formato `scrypt$N$r$p$salt$hash` (nulo para contas somente AD);
+- `authSource` (`LOCAL`, `AD`), `adUsername`, `adDn`, `lastAdSyncAt`;
 - `role` (`ADMIN`, `EDITOR`, `VIEWER`);
 - `active`, `mustChangePassword`;
 - `failedLoginCount`, `lockedUntil`, `lastLoginAt`.
@@ -119,11 +128,30 @@ Técnicos inativos permanecem no histórico, mas não entram em novas semanas.
 
 Registro único (`id = 1`):
 
-- `companyName`;
+- `companyName`, `logoData`, `logoMime`, `logoUrl`;
+- `primaryColor`, `accentColor`, `sidebarColor`, `themePreset`;
 - `anchorDate` (`date`, sempre segunda-feira);
 - `anchorEmployeeId` (único);
-- `handoffTime` (`HH:MM`, padrão `12:00`);
-- `avoidSameSector`.
+- `handoffWeekday` (0=domingo … 6=sábado) e `handoffTime` (`HH:MM`, padrão `10:00`);
+- `avoidSameSector`;
+- `defaultScheduleId` (escala de horário padrão);
+- campos `ad*` (URL, base DN, bind criptografado, filtro, domínio, perfil padrão e flag).
+
+### `WorkSchedule`
+
+Escala de horário configurável:
+
+- `name` único, `description`, `isDefault`, `active`;
+- `weekdays` (JSON com intervalos por dia 0–6);
+- `holidays` (JSON com intervalos de feriado).
+
+### `Holiday`
+
+- `date` (`date`, único), `name`, `type`, `notes`.
+
+### `AdGroupRule`
+
+- `groupName` único, `role` (`ADMIN`/`EDITOR`/`VIEWER`), `priority`, `active`.
 
 ### `Assignment`
 
@@ -182,11 +210,13 @@ As datas de escala são **date-only** e tratadas em UTC (`YYYY-MM-DD`). Isso evi
 fuso ao exibir semanas.
 
 - `getWeeksOfYear(ano)` retorna todas as segundas-feiras que tocam o ano.
-- `getMonthMatrix(ano, mês)` retorna uma matriz fixa de 6 semanas, de segunda a domingo.
-- O calendário mensal pinta cada dia com a cor do técnico da semana.
+- `getMonthMatrix(ano, mês)` retorna uma matriz fixa de 6 semanas, exibida de **domingo a sábado**;
+  cada célula guarda a segunda-feira da sua semana de rodízio.
+- O calendário mensal pinta cada dia com a cor do técnico da semana e consulta feriados/escala.
 - O calendário anual reutiliza a mesma matriz em 12 miniaturas.
 
-A passagem de plantão é calculada no fuso `APP_TIMEZONE` (padrão `America/Sao_Paulo`).
+A passagem de plantão é calculada no fuso `APP_TIMEZONE` (padrão `America/Sao_Paulo`), usando
+`handoffWeekday` e `handoffTime`.
 
 ## Sessões e autenticação
 

@@ -1,12 +1,23 @@
 import type { Request, Response } from "express";
 import type { Employee } from "@prisma/client";
-import { addDaysISO, getMonthMatrix, startOfWeekISO, todayISO, type MonthWeek } from "../lib/dates";
+import { addDaysISO, getMonthMatrix, startOfWeekISO, todayISO, type MonthCell } from "../lib/dates";
 import { getAssignmentMap } from "../services/schedule.service";
-import { getSettingsOrNull } from "../services/settings.service";
+import { getSettingsOrNull, handoffLabel } from "../services/settings.service";
+import { getHolidayMap, type HolidayMapItem } from "../services/holiday.service";
+import { dayHoursLabel, getDefaultSchedule, scheduleData } from "../services/workSchedule.service";
+import { REAL_SCHEDULE, type WorkScheduleData } from "../config/schedules";
 import { getYear, getMonth } from "./helpers";
 
-interface WeekWithEmployee extends MonthWeek {
+interface DayWithDetails extends MonthCell {
   employee: Employee | null;
+  holiday: HolidayMapItem | null;
+  hours: string;
+  weekEnd: string;
+}
+
+interface WeekWithDetails {
+  weekStart: string;
+  days: DayWithDetails[];
 }
 
 interface MonthSummaryItem {
@@ -21,28 +32,66 @@ function shiftMonth(year: number, month: number, delta: number): { year: number;
   return { year: date.getUTCFullYear(), month: date.getUTCMonth() + 1 };
 }
 
-function uniqueSummary(weeks: WeekWithEmployee[]): MonthSummaryItem[] {
+function uniqueSummary(weeks: WeekWithDetails[]): MonthSummaryItem[] {
   const summary = new Map<string, MonthSummaryItem>();
+  const seenWeeks = new Set<string>();
 
   for (const week of weeks) {
-    if (!week.employee) continue;
-    if (!week.days.some((day) => day.inMonth)) continue;
+    for (const day of week.days) {
+      if (!day.inMonth || !day.employee) continue;
+      if (seenWeeks.has(day.weekStart)) continue;
+      seenWeeks.add(day.weekStart);
 
-    const existing = summary.get(week.employee.id);
-    if (existing) {
-      existing.weeks += 1;
-      existing.lastWeek = week.weekStart;
-    } else {
-      summary.set(week.employee.id, {
-        employee: week.employee,
-        weeks: 1,
-        firstWeek: week.weekStart,
-        lastWeek: week.weekStart,
-      });
+      const existing = summary.get(day.employee.id);
+      if (existing) {
+        existing.weeks += 1;
+        existing.lastWeek = day.weekStart;
+      } else {
+        summary.set(day.employee.id, {
+          employee: day.employee,
+          weeks: 1,
+          firstWeek: day.weekStart,
+          lastWeek: day.weekStart,
+        });
+      }
     }
   }
 
-  return [...summary.values()].sort((a, b) => a.employee.rotationOrder - b.employee.rotationOrder);
+  return [...summary.values()]
+    .map((item) => ({ ...item }))
+    .sort((a, b) => a.employee.rotationOrder - b.employee.rotationOrder);
+}
+
+function detailsForDays(
+  matrix: ReturnType<typeof getMonthMatrix>,
+  assignments: Awaited<ReturnType<typeof getAssignmentMap>>,
+  holidays: Awaited<ReturnType<typeof getHolidayMap>>,
+  schedule: WorkScheduleData,
+): WeekWithDetails[] {
+  return matrix.map((week) => ({
+    weekStart: week.weekStart,
+    days: week.days.map((day) => {
+      const holiday = holidays.get(day.isoDate) ?? null;
+      return {
+        ...day,
+        employee: assignments.get(day.weekStart)?.employee ?? null,
+        holiday,
+        hours: dayHoursLabel(schedule, day.isoDate, Boolean(holiday)),
+        weekEnd: addDaysISO(day.weekStart, 6),
+      };
+    }),
+  }));
+}
+
+async function scheduleContext(): Promise<{
+  data: WorkScheduleData;
+  name: string;
+}> {
+  const schedule = await getDefaultSchedule();
+  return {
+    data: schedule ? scheduleData(schedule) : REAL_SCHEDULE,
+    name: schedule?.name ?? "Escala padrão",
+  };
 }
 
 export async function monthCalendar(req: Request, res: Response): Promise<void> {
@@ -54,20 +103,19 @@ export async function monthCalendar(req: Request, res: Response): Promise<void> 
   const month = getMonth(req.query.month, currentMonth);
   const matrix = getMonthMatrix(year, month - 1);
 
-  const firstWeek =
+  const gridStart =
     matrix[0]?.weekStart ?? startOfWeekISO(`${year}-${String(month).padStart(2, "0")}-01`);
-  const lastWeek = matrix[matrix.length - 1]?.weekStart ?? firstWeek;
-  const gridStart = firstWeek;
-  const gridEnd = addDaysISO(lastWeek, 6);
+  const lastRow = matrix[matrix.length - 1]?.weekStart ?? gridStart;
+  const gridEnd = addDaysISO(lastRow, 6);
 
-  const assignmentMap = await getAssignmentMap(gridStart, gridEnd);
-  const settings = await getSettingsOrNull();
+  const [assignmentMap, holidayMap, settings, schedule] = await Promise.all([
+    getAssignmentMap(gridStart, gridEnd),
+    getHolidayMap(gridStart, gridEnd),
+    getSettingsOrNull(),
+    scheduleContext(),
+  ]);
 
-  const weeks: WeekWithEmployee[] = matrix.map((week) => {
-    const assignment = assignmentMap.get(week.weekStart);
-    return { ...week, employee: assignment?.employee ?? null };
-  });
-
+  const weeks = detailsForDays(matrix, assignmentMap, holidayMap, schedule.data);
   const weekEmployees: Record<string, Employee> = {};
   for (const [weekStart, assignment] of assignmentMap.entries()) {
     weekEmployees[weekStart] = assignment.employee;
@@ -76,6 +124,8 @@ export async function monthCalendar(req: Request, res: Response): Promise<void> 
   const summary = uniqueSummary(weeks);
   const previous = shiftMonth(year, month, -1);
   const next = shiftMonth(year, month, 1);
+  const handoffTime = settings?.handoffTime ?? "10:00";
+  const handoffWeekday = settings?.handoffWeekday ?? 1;
 
   res.render("calendar/month", {
     title: `Calendário · ${String(month).padStart(2, "0")}/${year}`,
@@ -86,7 +136,10 @@ export async function monthCalendar(req: Request, res: Response): Promise<void> 
     summary,
     gridStart,
     gridEnd,
-    handoffTime: settings?.handoffTime ?? "12:00",
+    handoffTime,
+    handoffWeekday,
+    handoffLabel: handoffLabel(handoffWeekday, handoffTime),
+    scheduleName: schedule.name,
     previous,
     next,
     isCurrentMonth: year === currentYear && month === currentMonth,
@@ -103,8 +156,12 @@ export async function yearCalendar(req: Request, res: Response): Promise<void> {
   const lastWeek = startOfWeekISO(`${year}-12-31`);
   const gridEnd = addDaysISO(lastWeek, 6);
 
-  const assignmentMap = await getAssignmentMap(firstWeek, gridEnd);
-  const settings = await getSettingsOrNull();
+  const [assignmentMap, holidayMap, settings, schedule] = await Promise.all([
+    getAssignmentMap(firstWeek, gridEnd),
+    getHolidayMap(`${year}-01-01`, `${year}-12-31`),
+    getSettingsOrNull(),
+    scheduleContext(),
+  ]);
 
   const weekEmployees: Record<string, Employee> = {};
   const legendMap = new Map<string, Employee>();
@@ -121,10 +178,7 @@ export async function yearCalendar(req: Request, res: Response): Promise<void> {
     return {
       index,
       label: res.locals.monthLabels[index] as string,
-      weeks: matrix.map((week) => ({
-        ...week,
-        employee: assignmentMap.get(week.weekStart)?.employee ?? null,
-      })),
+      weeks: detailsForDays(matrix, assignmentMap, holidayMap, schedule.data),
     };
   });
 
@@ -135,13 +189,20 @@ export async function yearCalendar(req: Request, res: Response): Promise<void> {
       weeks: weekCounts.get(employee.id) ?? 0,
     }));
 
+  const handoffTime = settings?.handoffTime ?? "10:00";
+  const handoffWeekday = settings?.handoffWeekday ?? 1;
+
   res.render("calendar/year", {
     title: `Ano ${year}`,
     year,
     months,
     weekEmployees,
     legend,
-    handoffTime: settings?.handoffTime ?? "12:00",
+    handoffTime,
+    handoffWeekday,
+    handoffLabel: handoffLabel(handoffWeekday, handoffTime),
+    scheduleName: schedule.name,
+    holidayCount: holidayMap.size,
     previousYear: year - 1,
     nextYear: year + 1,
     isCurrentYear: year === currentYear,

@@ -1,0 +1,186 @@
+<div class="page-heading">
+  <div>
+    <p class="eyebrow">Módulo</p>
+    <h2>Plantões</h2>
+    <p class="page-subtitle">Calendário, rodízio, feriados e escalas de horário em um único lugar.</p>
+  </div>
+  <div class="page-actions">
+    <a class="btn btn-light" href="/calendario">
+      <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M7 3v3m10-3v3M4 9h16M5 5h14a1 1 0 0 1 1 1v13a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1Z" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg>
+      Calendário do mês
+    </a>
+    <% if (currentUser.role === "ADMIN") { %>
+      <a class="btn btn-primary" href="/configuracoes">
+        <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M12 15.5a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7Z" stroke="currentColor" stroke-width="1.7"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.9l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.9-.3 1.7 1.7 0 0 0-1 1.6V21a2 2 0 1 1-4 0v-.2a1.7 1.7 0 0 0-1-1.6 1.7 1.7 0 0 0-1.9.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.9 1.7 1.7 0 0 0-1.6-1H3a2 2 0 1 1 0-4h.2a1.7 1.7 0 0 0 1.6-1 1.7 1.7 0 0 0-.3-1.9l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.9.3h.1a1.7 1.7 0 0 0 1-1.6V3a2 2 0 1 1 4 0v.2a1.7 1.7 0 0 0 1 1.6 1.7 1.7 0 0 0 1.9-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.9v.1a1.7 1.7 0 0 0 1.6 1H21a2 2 0 1 1 0 4h-.2a1.7 1.7 0 0 0-1.4 1Z" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        Configurar módulo
+      </a>
+    <% } %>
+  </div>
+</div>
+
+<% if (current) { %>
+  <section class="hero-current module-hero" style="--accent: <%= current.employee.color %>; --accent-soft: <%= current.employee.color %>1f;">
+    <div class="hero-current-main">
+      <div class="hero-current-top">
+        <span class="live-dot" aria-hidden="true"></span>
+        <span class="eyebrow">Plantão desta semana</span>
+        <span class="badge <%= current.source === "MANUAL" ? "badge-warning" : "badge-soft" %>">
+          <%= current.source === "MANUAL" ? "Ajuste manual" : "Rodízio automático" %>
+        </span>
+      </div>
+      <div class="hero-person">
+        <span class="avatar avatar--xl" style="background: <%= current.employee.color %>; color: <%= contrastColor(current.employee.color) %>;">
+          <%= current.employee.name.charAt(0).toUpperCase() %>
+        </span>
+        <div>
+          <h2><%= current.employee.name %></h2>
+          <p><%= current.employee.sector %></p>
+        </div>
+      </div>
+      <div class="hero-period">
+        <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M7 3v3m10-3v3M4 9h16M5 5h14a1 1 0 0 1 1 1v13a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1Z" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg>
+        <span><%= weekRangeShort(current.weekStart.toISOString().slice(0, 10)) %></span>
+      </div>
+      <div class="hero-actions">
+        <a class="btn btn-dark" href="/calendario">Abrir calendário</a>
+        <a class="btn btn-ghost-dark" href="/plantao">Ver escala completa</a>
+      </div>
+    </div>
+    <aside class="hero-current-side">
+      <span class="hero-side-label">Próxima troca</span>
+      <strong class="hero-side-date"><%= settings ? handoffLabel(settings.handoffWeekday, settings.handoffTime) : "—" %></strong>
+      <p>Passagem para o próximo técnico do rodízio.</p>
+      <div class="hero-side-divider"></div>
+      <span class="hero-side-label">Escala padrão</span>
+      <strong class="hero-side-value"><%= defaultSchedule ? defaultSchedule.name : "Não definida" %></strong>
+      <a class="hero-side-link" href="/plantoes/escalas">Gerenciar horários →</a>
+    </aside>
+  </section>
+<% } %>
+
+<div class="module-stats">
+  <article class="stat-card">
+    <span class="stat-icon stat-icon--teal" aria-hidden="true">
+      <svg viewBox="0 0 24 24" fill="none"><path d="M16 20v-1.5c0-2.5-2-4.5-4.5-4.5h-3C6 14 4 16 4 18.5V20M10 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8Z" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg>
+    </span>
+    <div><strong><%= activeEmployees.length %></strong><span>Técnicos ativos</span></div>
+  </article>
+  <article class="stat-card">
+    <span class="stat-icon stat-icon--violet" aria-hidden="true">
+      <svg viewBox="0 0 24 24" fill="none"><path d="M12 3v18M5 8l7-5 7 5M5 8v8l7 5 7-5V8" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    </span>
+    <div><strong><%= holidays.length %></strong><span>Feriados em <%= holidayYear %></span></div>
+  </article>
+  <article class="stat-card">
+    <span class="stat-icon stat-icon--blue" aria-hidden="true">
+      <svg viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="8.5" stroke="currentColor" stroke-width="1.7"/><path d="M12 7v5l3 2" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+    </span>
+    <div><strong><%= schedules.length %></strong><span>Escalas de horário</span></div>
+  </article>
+  <article class="stat-card">
+    <span class="stat-icon stat-icon--amber" aria-hidden="true">
+      <svg viewBox="0 0 24 24" fill="none"><path d="M4 12a8 8 0 1 1 2.3 5.7M4 12V7m0 5h5" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    </span>
+    <div><strong><%= settings ? settings.handoffTime : "—" %></strong><span><%= settings ? "Troca " + handoffLabel(settings.handoffWeekday, settings.handoffTime) : "Horário da troca" %></span></div>
+  </article>
+</div>
+
+<section class="module-links" aria-label="Atalhos do módulo">
+  <% quickLinks.forEach(function(link) { %>
+    <a class="module-link-card" href="<%= link.href %>">
+      <span class="module-link-icon" aria-hidden="true">
+        <% if (link.icon === "calendar") { %>
+          <svg viewBox="0 0 24 24" fill="none"><path d="M7 3v3m10-3v3M4 9h16M5 5h14a1 1 0 0 1 1 1v13a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1Z" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg>
+        <% } else if (link.icon === "year") { %>
+          <svg viewBox="0 0 24 24" fill="none"><path d="M4 5h6v6H4V5Zm10 0h6v6h-6V5ZM4 14h6v6H4v-6Zm10 0h6v6h-6v-6Z" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/></svg>
+        <% } else if (link.icon === "schedule") { %>
+          <svg viewBox="0 0 24 24" fill="none"><path d="M7 4h10a2 2 0 0 1 2 2v14l-7-4-7 4V6a2 2 0 0 1 2-2Z" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/></svg>
+        <% } else if (link.icon === "holiday") { %>
+          <svg viewBox="0 0 24 24" fill="none"><path d="M12 3v18M5 8l7-5 7 5M5 8v8l7 5 7-5V8" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        <% } else if (link.icon === "clock") { %>
+          <svg viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="8.5" stroke="currentColor" stroke-width="1.7"/><path d="M12 7v5l3 2" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+        <% } else { %>
+          <svg viewBox="0 0 24 24" fill="none"><path d="M16 20v-1.5c0-2.5-2-4.5-4.5-4.5h-3C6 14 4 16 4 18.5V20M10 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8Z" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg>
+        <% } %>
+      </span>
+      <strong><%= link.title %></strong>
+      <span><%= link.description %></span>
+    </a>
+  <% }) %>
+</section>
+
+<div class="grid grid-2">
+  <section class="card">
+    <div class="card-head">
+      <div>
+        <h3>Horário da escala padrão</h3>
+        <p><%= defaultSchedule ? defaultSchedule.name : "Nenhuma escala padrão definida" %></p>
+      </div>
+      <a class="link-arrow" href="/plantoes/escalas">Editar</a>
+    </div>
+    <% if (!scheduleData) { %>
+      <div class="empty-inline">Cadastre uma escala de horário para exibir o expediente.</div>
+    <% } else { %>
+      <dl class="schedule-days schedule-days--module">
+        <% weekdayKeys.forEach(function(key) { %>
+          <% const intervals = scheduleData.weekdays[key] || []; %>
+          <div>
+            <dt><%= weekdayShort[Number(key)] %></dt>
+            <dd>
+              <% if (intervals.length === 0) { %><span class="muted">Sem expediente</span><% } else { %>
+                <% intervals.forEach(function(interval, index) { %><%= index > 0 ? " · " : "" %><%= interval.start %>–<%= interval.end %><% }) %>
+              <% } %>
+            </dd>
+          </div>
+        <% }) %>
+        <div class="schedule-days-holiday">
+          <dt>Feriado</dt>
+          <dd>
+            <% if (!scheduleData.holidays || scheduleData.holidays.length === 0) { %><span class="muted">Sem expediente</span><% } else { %>
+              <% scheduleData.holidays.forEach(function(interval, index) { %><%= index > 0 ? " · " : "" %><%= interval.start %>–<%= interval.end %><% }) %>
+            <% } %>
+          </dd>
+        </div>
+      </dl>
+    <% } %>
+  </section>
+
+  <section class="card">
+    <div class="card-head">
+      <div>
+        <h3>Próximas semanas</h3>
+        <p>Sequência do rodízio a partir da semana atual.</p>
+      </div>
+      <a class="link-arrow" href="/plantao">Ver todas</a>
+    </div>
+    <% if (upcoming.length === 0) { %>
+      <div class="empty-inline">Nenhuma semana futura encontrada.</div>
+    <% } else { %>
+      <ul class="week-list">
+        <% upcoming.slice(0, 5).forEach(function(item) { %>
+          <li class="week-item" style="--tech: <%= item.employee.color %>;">
+            <span class="week-item-bar" aria-hidden="true"></span>
+            <span class="avatar avatar--sm" style="background: <%= item.employee.color %>; color: <%= contrastColor(item.employee.color) %>;">
+              <%= item.employee.name.charAt(0).toUpperCase() %>
+            </span>
+            <div class="week-item-main">
+              <strong><%= item.employee.name %></strong>
+              <span><%= weekRangeShort(item.weekStart.toISOString().slice(0, 10)) %></span>
+            </div>
+          </li>
+        <% }) %>
+      </ul>
+    <% } %>
+  </section>
+</div>
+
+<section class="info-panel">
+  <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M12 3 4 7v5c0 5 3.4 9.3 8 10 4.6-.7 8-5 8-10V7l-8-4Z" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/><path d="M9 12l2 2 4-4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+  <div>
+    <strong>Módulo preparado para crescer</strong>
+    <p>
+      Este módulo concentra plantões e escalas. Novos módulos podem ser adicionados ao menu
+      usando a mesma estrutura de navegação e permissões.
+    </p>
+  </div>
+</section>

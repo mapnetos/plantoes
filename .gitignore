@@ -44,6 +44,8 @@ prisma/*.db-journal
 backups/
 *.dump
 *.sql.gz
+*.rar
+*.zip
 
 # Cache
 .cache/

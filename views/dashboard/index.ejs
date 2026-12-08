@@ -72,7 +72,7 @@
 
       <div class="hero-period">
         <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M7 3v3m10-3v3M4 9h16M5 5h14a1 1 0 0 1 1 1v13a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1Z" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg>
-        <span><%= weekRangeLabel(currentWeekISO, handoffTime) %></span>
+        <span><%= weekRangeLabel(currentWeekISO, handoffTime, handoffWeekday) %></span>
       </div>
 
       <% if (current.notes) { %>
@@ -169,7 +169,7 @@
       <span class="stat-icon stat-icon--blue" aria-hidden="true">
         <svg viewBox="0 0 24 24" fill="none"><path d="M7 3v3m10-3v3M4 9h16M5 5h14a1 1 0 0 1 1 1v13a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1Z" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg>
       </span>
-      <div><strong><%= settings ? settings.handoffTime : "—" %></strong><span>Horário da troca</span></div>
+      <div><strong><%= settings ? settings.handoffTime : "—" %></strong><span>Troca <%= handoffLabel %></span></div>
     </article>
     <article class="stat-card">
       <span class="stat-icon stat-icon--amber" aria-hidden="true">

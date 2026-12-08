@@ -115,14 +115,17 @@ describe("calendário", () => {
     expect(addWeeksISO("2026-12-07", 1)).toBe("2026-12-14");
   });
 
-  it("monta a matriz do mês em seis semanas de segunda a domingo", () => {
+  it("monta a matriz do mês em seis semanas de domingo a sábado", () => {
     const matrix = getMonthMatrix(2026, 11);
 
     expect(matrix).toHaveLength(6);
-    expect(matrix[0]?.weekStart).toBe("2026-11-30");
+    expect(matrix[0]?.weekStart).toBe("2026-11-29");
     expect(matrix[0]?.days).toHaveLength(7);
-    expect(matrix[0]?.days[0]?.isoDate).toBe("2026-11-30");
-    expect(matrix[5]?.days[6]?.isoDate).toBe("2027-01-10");
+    expect(matrix[0]?.days[0]?.isoDate).toBe("2026-11-29");
+    expect(matrix[0]?.days[0]?.weekStart).toBe("2026-11-23");
+    expect(matrix[0]?.days[0]?.isWeekend).toBe(true);
+    expect(matrix[0]?.days[6]?.isWeekend).toBe(true);
+    expect(matrix[5]?.days[6]?.isoDate).toBe("2027-01-09");
   });
 
   it("lista todas as semanas que tocam o ano", () => {

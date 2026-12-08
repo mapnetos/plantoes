@@ -57,6 +57,13 @@ O arquivo `.env` nunca deve ser versionado. O `.gitignore` já o ignora.
 | `APP_DOMAIN`                            | Sim (Caddy) | Domínio usado pelo Caddy. Em local, `localhost`.                |
 | `ACME_EMAIL`                            | Sim (Caddy) | E-mail para o certificado HTTPS.                                |
 | `RUN_SEED`                              | Não         | Executa o seed idempotente no start. Padrão `true`.             |
+| `AD_URL`                                | Não         | Bootstrap do LDAP (ex.: `ldap://192.168.254.111:389`).          |
+| `AD_BASE_DN`                            | Não         | Base DN para busca de usuários.                                 |
+| `AD_BIND_DN`                            | Não         | Conta de serviço para leitura do AD.                            |
+| `AD_BIND_PASSWORD`                      | Não         | Senha da conta de bind (criptografada no banco pelo seed).      |
+| `AD_LOGIN_DOMAIN`                       | Não         | Domínio para montar e-mails sem `mail`.                         |
+| `AD_USER_DN_TEMPLATE`                   | Não         | Template alternativo de DN do usuário.                          |
+| `AD_USER_FILTER`                        | Não         | Filtro LDAP de usuários.                                        |
 
 > A senha do banco precisa estar codificada na URL. Se ela contiver `@`, `:`, `/`, `?`, `#` ou
 > `%`, use caracteres seguros ou codifique com `encodeURIComponent`.
@@ -68,6 +75,15 @@ O arquivo `.env` nunca deve ser versionado. O `.gitignore` já o ignora.
 > # ou
 > node -e "console.log(require('crypto').randomBytes(32).toString('hex'))"
 > ```
+
+### Active Directory
+
+A integração é opcional. Configure preferencialmente pela interface em
+**Configurações → Active Directory**, que permite testar a conexão e importar usuários. As variáveis
+`AD_*` servem como bootstrap inicial; veja [ACTIVE-DIRECTORY.md](ACTIVE-DIRECTORY.md).
+
+A aplicação precisa alcançar o controlador de domínio na porta 389 ou 636. O container não usa
+`host.docker.internal` por padrão; informe o IP/hostname acessível a partir da rede Docker.
 
 ## Produção com Docker
 

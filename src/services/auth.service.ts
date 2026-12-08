@@ -7,9 +7,15 @@ import { hashPassword, verifyPassword } from "../lib/password";
 import { prisma } from "../lib/prisma";
 import type { SessionUser } from "../types/express";
 import type { LoginInput } from "../lib/validation";
+import { authenticateAd } from "./ad.service";
 
 function normalizeEmail(email: string): string {
   return email.trim().toLowerCase();
+}
+
+function stripDomain(value: string): string {
+  const parts = value.split("\\");
+  return parts[parts.length - 1] ?? value;
 }
 
 function toSessionUser(user: User): SessionUser {
@@ -60,8 +66,18 @@ export async function login(
   input: LoginInput,
   ip: string | undefined,
 ): Promise<SessionUser> {
-  const email = normalizeEmail(input.email);
-  const user = await prisma.user.findUnique({ where: { email } });
+  const rawLogin = input.email.trim();
+  const email = normalizeEmail(rawLogin);
+  const account = stripDomain(rawLogin);
+  const user = await prisma.user.findFirst({
+    where: {
+      OR: [
+        { email },
+        { adUsername: { equals: rawLogin, mode: "insensitive" } },
+        { adUsername: { equals: account, mode: "insensitive" } },
+      ],
+    },
+  });
 
   const genericError = new AppError("E-mail ou senha inválidos.", 401, "INVALID_CREDENTIALS");
 
@@ -86,7 +102,50 @@ export async function login(
     );
   }
 
-  const passwordOk = await verifyPassword(input.password, user.passwordHash);
+  let passwordOk = false;
+  let adRole: User["role"] | null = null;
+
+  if (user.authSource === "AD") {
+    try {
+      const adResult = await authenticateAd(rawLogin, input.password, user.adUsername);
+      passwordOk = true;
+      adRole = adResult.role;
+
+      if (adRole && adRole !== user.role) {
+        const activeAdmins = await prisma.user.count({
+          where: { role: "ADMIN", active: true },
+        });
+        const keepAdmin =
+          user.role === "ADMIN" && user.active && activeAdmins <= 1 && adRole !== "ADMIN";
+        if (!keepAdmin) {
+          await prisma.user.update({
+            where: { id: user.id },
+            data: {
+              role: adRole,
+              adDn: adResult.dn ?? user.adDn,
+              lastAdSyncAt: new Date(),
+            },
+          });
+          user.role = adRole;
+        }
+      } else if (adResult.dn) {
+        await prisma.user.update({
+          where: { id: user.id },
+          data: { adDn: adResult.dn, lastAdSyncAt: new Date() },
+        });
+      }
+    } catch (error) {
+      if (error instanceof AppError && error.code === "INVALID_CREDENTIALS") {
+        passwordOk = false;
+      } else {
+        throw error;
+      }
+    }
+  } else {
+    passwordOk = user.passwordHash
+      ? await verifyPassword(input.password, user.passwordHash)
+      : false;
+  }
 
   if (!passwordOk) {
     const attempts = user.failedLoginCount + 1;
@@ -165,6 +224,18 @@ export async function changeOwnPassword(
   const user = await prisma.user.findUnique({ where: { id: userId } });
   if (!user || !user.active) {
     throw new AppError("Usuário não encontrado ou inativo.", 404, "USER_NOT_FOUND");
+  }
+
+  if (user.authSource === "AD") {
+    throw new AppError(
+      "Sua senha é gerenciada pelo Active Directory. Altere-a na rede corporativa.",
+      400,
+      "AD_PASSWORD_MANAGED",
+    );
+  }
+
+  if (!user.passwordHash) {
+    throw new AppError("Esta conta não possui senha local definida.", 400, "NO_LOCAL_PASSWORD");
   }
 
   const currentOk = await verifyPassword(currentPassword, user.passwordHash);

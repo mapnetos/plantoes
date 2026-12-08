@@ -2,7 +2,7 @@
   <div>
     <p class="eyebrow">Administração</p>
     <h2><%= mode === "create" ? "Novo usuário" : "Editar usuário" %></h2>
-    <p class="page-subtitle"><%= mode === "create" ? "Crie uma conta de acesso ao sistema." : "Atualize perfil, dados e senha." %></p>
+    <p class="page-subtitle"><%= mode === "create" ? "Crie uma conta de acesso ao sistema." : (values.authSource === "AD" ? "Conta importada do Active Directory. A senha é gerenciada na rede." : "Atualize perfil, dados e senha.") %></p>
   </div>
   <div class="page-actions">
     <a class="btn btn-light" href="/usuarios">Voltar</a>
@@ -22,12 +22,17 @@
   <div class="form-main">
     <form method="post" action="<%= action %>" class="card form-card">
       <input type="hidden" name="_csrf" value="<%= csrfToken %>" />
+      <input type="hidden" name="authSource" value="<%= values.authSource %>" />
+      <input type="hidden" name="adUsername" value="<%= values.adUsername %>" />
 
       <div class="card-head">
         <div>
           <h3>Dados da conta</h3>
           <p>O e-mail é usado como login e precisa ser único.</p>
         </div>
+        <% if (values.authSource === "AD") { %>
+          <span class="badge badge-blue">Active Directory</span>
+        <% } %>
       </div>
 
       <div class="form-grid">
@@ -82,7 +87,7 @@
       </div>
     </form>
 
-    <% if (mode === "edit") { %>
+    <% if (mode === "edit" && values.authSource !== "AD") { %>
       <form method="post" action="/usuarios/<%= userId %>/senha" class="card form-card">
         <input type="hidden" name="_csrf" value="<%= csrfToken %>" />
         <div class="card-head">

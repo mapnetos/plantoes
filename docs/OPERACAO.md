@@ -157,7 +157,9 @@ O seed cria, se ainda não existirem:
 
 - usuário administrador (`ADMIN_EMAIL`);
 - 4 técnicos iniciais;
-- configuração da escala (âncora, técnicos, 12:00, alternância de setores).
+- configuração da escala (âncora, técnicos, segunda às 10:00, alternância de setores);
+- escala de horário padrão (modelo real);
+- regras iniciais de grupos do Active Directory.
 
 Para rodar manualmente:
 

@@ -3,12 +3,12 @@ import { AppError, NotFoundError } from "../lib/errors";
 import { prisma } from "../lib/prisma";
 import {
   addWeeksISO,
+  currentAssignmentWeekISO,
   getWeeksOfYear,
   isMondayISO,
   parseISODate,
   startOfWeekISO,
   toISODate,
-  todayISO,
 } from "../lib/dates";
 import {
   employeeForWeek,
@@ -277,11 +277,14 @@ export interface ScheduleOverview {
 
 export async function getScheduleOverview(): Promise<ScheduleOverview> {
   const settings = await getSettingsOrNull();
-  const currentWeek = startOfWeekISO(todayISO());
+  const currentWeek = currentAssignmentWeekISO(
+    settings?.handoffWeekday ?? 1,
+    settings?.handoffTime ?? "10:00",
+  );
   const lastWeek = addWeeksISO(currentWeek, 4);
 
   if (!settings) {
-    return { current: null, upcoming: [], handoffTime: "12:00" };
+    return { current: null, upcoming: [], handoffTime: "10:00" };
   }
 
   const assignments = await getRange(currentWeek, lastWeek);

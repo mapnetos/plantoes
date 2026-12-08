@@ -2,7 +2,7 @@
   <div>
     <p class="eyebrow">Calendário anual</p>
     <h2>Escala de <%= year %></h2>
-    <p class="page-subtitle">Visão consolidada dos 12 meses, com a cor de cada técnico.</p>
+    <p class="page-subtitle">Visão consolidada dos 12 meses, com a cor de cada técnico. Clique em um dia para detalhes.</p>
   </div>
   <div class="page-actions">
     <div class="segmented" role="group" aria-label="Navegação do ano">
@@ -36,6 +36,11 @@
         <span class="legend-weeks"><%= item.weeks %> sem.</span>
       </span>
     <% }) %>
+    <span class="legend-chip legend-chip--holiday">
+      <span class="holiday-dot" aria-hidden="true">★</span>
+      <strong><%= holidayCount %></strong>
+      <span class="legend-weeks">feriado<%= holidayCount === 1 ? "" : "s" %></span>
+    </span>
   </section>
 <% } %>
 
@@ -48,23 +53,36 @@
       </a>
 
       <div class="mini-weekdays" aria-hidden="true">
-        <% ["S", "T", "Q", "Q", "S", "S", "D"].forEach(function(letter, index) { %>
-          <span title="<%= ["Segunda", "Terça", "Quarta", "Quinta", "Sexta", "Sábado", "Domingo"][index] %>"><%= letter %></span>
+        <% weekdayShort.forEach(function(letter, index) { %>
+          <span title="<%= weekdayLabels[index] %>"><%= letter.slice(0, 1) %></span>
         <% }) %>
       </div>
 
       <div class="mini-grid">
         <% month.weeks.forEach(function(week) { %>
-          <% const employee = week.employee; %>
           <% week.days.forEach(function(day) { %>
             <% if (!day.inMonth) { %>
               <span class="mini-day is-out" aria-hidden="true"></span>
             <% } else { %>
+              <% const employee = day.employee; %>
+              <% const holiday = day.holiday; %>
               <span
-                class="mini-day <%= day.isToday ? "is-today" : "" %>"
+                class="mini-day <%= day.isToday ? "is-today" : "" %> <%= holiday ? "is-holiday" : "" %>"
+                role="gridcell"
+                tabindex="0"
+                data-calendar-detail
+                data-date="<%= day.isoDate %>"
+                data-date-label="<%= formatDateBR(day.isoDate) %> · <%= formatWeekdayBR(day.isoDate) %>"
+                data-tech="<%= employee ? employee.name : "" %>"
+                data-sector="<%= employee ? employee.sector : "" %>"
+                data-color="<%= employee ? employee.color : "" %>"
+                data-period="<%= employee ? weekRangeShort(day.weekStart) : "" %>"
+                data-hours="<%= day.hours %>"
+                data-schedule="<%= scheduleName %>"
+                data-holiday="<%= holiday ? holiday.name + " (" + holiday.type + ")" : "" %>"
                 <% if (employee) { %>style="background: <%= employee.color %>; color: <%= contrastColor(employee.color) %>;"<% } %>
-                title="<%= formatDateBR(day.isoDate) %> · <%= employee ? employee.name + " (" + employee.sector + ")" : "Sem plantão definido" %>"
-              ><%= day.day %></span>
+                title="<%= formatDateBR(day.isoDate) %> · <%= employee ? employee.name + " (" + employee.sector + ")" : "Sem plantão definido" %><%= holiday ? " · " + holiday.name : "" %>"
+              ><%= day.day %><% if (holiday) { %><span class="mini-holiday" aria-hidden="true">★</span><% } %></span>
             <% } %>
           <% }) %>
         <% }) %>
@@ -76,7 +94,9 @@
 <section class="calendar-note calendar-note--standalone">
   <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="12" cy="12" r="9" stroke="currentColor" stroke-width="1.7"/><path d="M12 11v5m0-8h.01" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
   <p>
-    Cada bloco colorido é uma semana de plantão. A troca acontece aos domingos às
-    <strong><%= handoffTime %></strong>, quando o próximo técnico do rodízio assume.
+    As semanas são exibidas de domingo a sábado e a troca ocorre <strong><%= handoffLabel %></strong>.
+    As estrelas indicam feriados cadastrados em <a href="/plantoes/feriados">Feriados</a>.
   </p>
 </section>
+
+<%- include("../partials/calendar-popover") %>

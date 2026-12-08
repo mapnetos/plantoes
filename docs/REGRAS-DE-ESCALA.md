@@ -5,7 +5,8 @@ Este documento descreve, em detalhe, como o sistema calcula e valida o plantão 
 ## Resumo
 
 - **Uma pessoa por semana.**
-- A semana começa na **segunda-feira** e termina no **domingo às 12:00** (horário configurável).
+- A semana do rodízio continua sendo **segunda a domingo**; a passagem (troca) é configurável e,
+  no modelo real, ocorre **segunda-feira às 10:00**.
 - O rodízio é definido por **ordem** (`rotationOrder`) entre os técnicos **ativos**.
 - Uma **âncora** (data + técnico) fixa o ponto de partida do ciclo.
 - Técnicos do **mesmo setor** não podem ficar em **semanas consecutivas**, incluindo a volta do
@@ -13,21 +14,60 @@ Este documento descreve, em detalhe, como o sistema calcula e valida o plantão 
 - Ajustes manuais são permitidos, mas passam pela mesma validação de setores.
 - O histórico é **materializado** (cada semana vira um registro), então mudanças de configuração não
   reescrevem o passado.
+- O **expediente dentro da semana** é definido por uma escala de horário separada (por dia da semana
+  e feriados), usada no calendário e no painel.
 
 ## Semana de plantão
 
-A unidade do plantão é a semana ISO, de segunda a domingo:
+A unidade do rodízio é a semana ISO, de segunda a domingo:
 
 ```text
-segunda .......... domingo 12:00
+segunda 10:00 .......... segunda 10:00 (semana seguinte)
         pertence ao técnico A
 ```
 
-A segunda-feira seguinte já pertence ao próximo técnico. No calendário, **todos os dias da semana**
-recebem a cor do técnico responsável por aquele período.
+A segunda-feira seguinte, no horário da passagem, já pertence ao próximo técnico. No calendário,
+**todos os dias da semana** recebem a cor do técnico responsável por aquele período.
 
-Datas são tratadas como **date-only em UTC** (`YYYY-MM-DD`). A passagem de plantão (domingo, 12:00)
-é calculada no fuso `APP_TIMEZONE` (padrão `America/Sao_Paulo`).
+Datas são tratadas como **date-only em UTC** (`YYYY-MM-DD`). A passagem de plantão é calculada no
+fuso `APP_TIMEZONE` (padrão `America/Sao_Paulo`).
+
+> **Exibição do calendário:** o calendário mostra as colunas de **domingo a sábado**, conforme
+> solicitado. A atribuição semanal continua ancorada na segunda-feira; por isso, a coluna de domingo
+> pertence à semana do rodízio que termina naquele domingo. A virada é marcada visualmente na segunda.
+
+## Escalas de horário
+
+As escalas ficam em **Plantões → Escalas de horário** e são registros independentes do rodízio.
+Cada escala define até três intervalos por dia da semana e intervalos para feriados.
+
+Modelo real pré-cadastrado:
+
+| Dia             | Intervalos                |
+| --------------- | ------------------------- |
+| Segunda a sexta | 10:00–12:00 e 14:00–20:00 |
+| Sábado          | 08:00–12:00 e 15:00–17:00 |
+| Domingo         | 08:00–12:00               |
+| Feriados        | 08:00–12:00               |
+
+Presets disponíveis:
+
+- **Plantão estendido (real)** — modelo acima;
+- **Cobertura 24×7** — todos os dias, 00:00–23:59;
+- **Horário comercial** — segunda a sexta, 08:00–12:00 e 13:30–18:00;
+- **Expediente estendido** — segunda a sexta, 08:00–12:00 e 13:00–20:00; sábado pela manhã.
+
+É possível criar quantas escalas forem necessárias. Apenas uma pode ser a **padrão**; ela é usada
+no calendário e no painel. A exclusão da escala em uso é bloqueada.
+
+### Feriados
+
+- Cadastro manual ou importação de CSV com cabeçalho `data,dia_semana,feriado,tipo`.
+- Datas aceitas: `dd/mm/aaaa` ou `aaaa-mm-dd`; separador vírgula ou ponto e vírgula.
+- O campo `dia_semana` é informativo; o sistema calcula o dia da semana pela data.
+- Em feriados, o expediente exibido é o da coluna **Feriados** da escala padrão.
+- Feriados são destacados no calendário mensal e anual; o rodízio semanal não muda.
+- A importação é idempotente por data: reimportar atualiza nome e tipo.
 
 ## Ordem do rodízio
 

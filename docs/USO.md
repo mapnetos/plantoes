@@ -3,9 +3,11 @@
 ## Entrar e sair
 
 1. Acesse a URL do sistema.
-2. Informe e-mail e senha.
-3. No primeiro acesso, o sistema pede a troca da senha temporária.
+2. Informe e-mail/senha local **ou** usuário do Active Directory (ex.: `lansoft\nome`).
+3. No primeiro acesso local, o sistema pede a troca da senha temporária.
 4. Use **Sair** no canto superior direito para encerrar a sessão.
+
+Contas importadas do AD usam a senha da rede; a senha não é armazenada no sistema.
 
 Após 5 tentativas incorretas, a conta é bloqueada por 15 minutos. O administrador pode redefinir a
 senha em **Usuários**.
@@ -33,20 +35,26 @@ Se ainda não houver configuração, aparece um guia de primeiros passos.
 ## Calendário mensal
 
 - Cada dia é pintado com a cor do técnico responsável pela semana.
-- A semana vai de **segunda a domingo**.
+- As colunas vão de **domingo a sábado**; a semana de rodízio continua de segunda a domingo e a
+  virada é marcada na segunda.
+- Feriados aparecem com tarja/estrela e o expediente do dia é exibido na célula.
+- Clique em um dia para abrir o **painel flutuante** com técnico, setor, período, expediente,
+  escala e feriado. O painel acompanha o scroll, fecha no “X”, no Esc ou com clique fora e vira
+  uma folha inferior no celular.
 - O rodapé e a legenda mostram o período e quantas semanas cada técnico pegou no mês.
 - Use as setas para navegar entre meses e **Hoje** para voltar ao mês atual.
 - **Ver ano** abre a visão anual.
 - **Imprimir** usa o layout colorido de impressão.
 
-Em telas pequenas, o nome do técnico é omitido nas células; a cor e o tooltip continuam
-identificando a pessoa.
+Em telas pequenas, os chips de nome são ocultados nas células; o painel flutuante continua
+disponível ao tocar no dia.
 
 ## Calendário anual
 
-- Exibe os 12 meses em miniaturas.
-- Cada dia colorido pertence à semana do técnico correspondente.
-- A legenda mostra quantas semanas cada técnico tem no ano.
+- Exibe os 12 meses em miniaturas, de domingo a sábado.
+- Cada dia colorido pertence à semana do técnico correspondente; feriados levam uma estrela.
+- Clique em qualquer dia para abrir o mesmo painel flutuante de detalhes.
+- A legenda mostra quantas semanas cada técnico tem no ano e o total de feriados.
 - Clique no nome do mês para abrir o calendário mensal daquele mês.
 - **Imprimir** gera uma folha A4 paisagem com os 12 meses.
 
@@ -85,6 +93,53 @@ explicação.
 A cor é usada nos calendários e nos avatares. O sistema calcula automaticamente a cor do texto
 (claro ou escuro) para manter contraste. Há uma paleta sugerida, mas qualquer cor hexadecimal
 `#RRGGBB` é aceita.
+
+## Módulo Plantões
+
+O menu **Plantões** agrupa:
+
+- Visão do módulo (atalhos e resumo da escala padrão);
+- Calendário mensal;
+- Calendário anual;
+- Escala do ano;
+- Feriados;
+- Escalas de horário.
+
+A estrutura foi criada como módulo para permitir adicionar outros módulos no futuro.
+
+## Feriados
+
+Em **Plantões → Feriados**:
+
+1. Escolha o ano no filtro superior.
+2. Cole o CSV com cabeçalho `data,dia_semana,feriado,tipo` e clique em **Importar feriados**.
+3. Ou cadastre uma data manualmente no formulário ao lado.
+4. Use o ícone de lixeira para remover uma data.
+
+Exemplo:
+
+```csv
+data,dia_semana,feriado,tipo
+01/01/2026,quinta-feira,Confraternização Universal,Nacional
+25/12/2026,sexta-feira,Natal,Nacional
+```
+
+Datas repetidas são atualizadas. O calendário passa a destacar os feriados e usa o expediente de
+feriado da escala padrão.
+
+## Escalas de horário
+
+Em **Plantões → Escalas de horário**:
+
+- A escala **Plantão estendido (real)** já vem cadastrada;
+- clique em **Editar** para alterar os intervalos de cada dia;
+- use **Aplicar modelo** para preencher com 24×7, comercial ou estendido;
+- crie uma nova escala informando nome e até três intervalos por dia;
+- marque **Escala padrão** para usá-la no calendário e no painel;
+- **Tornar padrão** e **Excluir** ficam disponíveis nos cartões.
+
+Formato dos horários: `HH:MM`. Para cobertura contínua, use `00:00–23:59`. Intervalos que atravessam
+a meia-noite devem ser divididos em dois.
 
 ## Escala do ano
 
@@ -129,13 +184,27 @@ o equilíbrio do rodízio.
 ### Identidade
 
 - **Nome da empresa**: aparece no menu, no login e no rodapé.
+- **Logo**: envie PNG/JPEG/WEBP/GIF (até 300 KB) ou informe uma URL pública.
+- **Paleta**: escolha um preset ou personalize as cores principal, de apoio e do menu lateral.
 
 ### Âncora do rodízio
 
 - **Segunda-feira de início**: data em que o técnico âncora começou.
 - **Técnico que iniciou nesta data**: referência do ciclo.
-- **Horário da passagem**: horário de domingo em que o plantão troca (padrão `12:00`).
+- **Dia da passagem**: dia da semana em que o plantão troca (padrão segunda-feira).
+- **Horário da passagem**: horário da troca (padrão `10:00`).
 - **Impedir semanas consecutivas do mesmo setor**: liga/desliga a regra.
+
+### Active Directory
+
+1. Marque **Habilitar autenticação e importação via Active Directory**.
+2. Informe URL (`ldap://192.168.254.111:389`), Base DN, usuário e senha de bind.
+3. Ajuste domínio de login, filtro e perfil padrão se necessário.
+4. Salve, clique em **Testar conexão** e depois em **Importar usuários**.
+5. Cadastre regras **grupo do AD → perfil**; a prioridade mais alta vence.
+6. Use **Tornar padrão**/excluir regras conforme necessário.
+
+Detalhes em [Active Directory](ACTIVE-DIRECTORY.md).
 
 Ao salvar, as semanas automáticas futuras são recalculadas. Semanas passadas e ajustes manuais são
 preservados. O sistema valida a ordem completa antes de aceitar a configuração.
@@ -149,8 +218,9 @@ A lista mostra a sequência atual. Para mudar a ordem, use **Reordenar** em **T�
 - **Novo usuário**: nome, e-mail, perfil, senha inicial e status.
 - **Editar**: altera nome, e-mail, perfil e status.
 - **Redefinir senha**: define uma senha temporária; o usuário será obrigado a trocá-la no próximo
-  acesso.
+  acesso (indisponível para contas do Active Directory).
 - **Ativar/desativar**: bloqueia ou libera o login.
+- Contas importadas do AD aparecem com o selo **AD**; a senha é gerenciada na rede.
 
 Proteções:
 
@@ -202,11 +272,12 @@ a confirmação. A nova senha precisa ser diferente da atual.
 
 ## Dúvidas frequentes
 
-### Por que a semana começa na segunda-feira?
+### Por que a semana de rodízio começa na segunda-feira?
 
-O plantão é semanal e a passagem acontece no domingo ao meio-dia. A segunda-feira seguinte já
-pertence ao próximo técnico. O calendário representa a semana inteira com a cor de quem está de
-plantão.
+O plantão é semanal e a passagem padrão acontece na **segunda às 10:00**. A segunda-feira seguinte
+já pertence ao próximo técnico. O calendário representa a semana inteira com a cor de quem está de
+plantão. A **exibição** das colunas vai de domingo a sábado, mas a atribuição continua ancorada na
+segunda-feira.
 
 ### O que acontece se eu mudar a âncora?
 

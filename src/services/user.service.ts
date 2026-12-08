@@ -104,6 +104,13 @@ export async function setUserActive(id: string, active: boolean): Promise<SafeUs
 export async function resetUserPassword(id: string, password: string): Promise<SafeUser> {
   const user = await prisma.user.findUnique({ where: { id } });
   if (!user) throw new NotFoundError("Usuário não encontrado.");
+  if (user.authSource === "AD") {
+    throw new AppError(
+      "Este usuário é autenticado pelo Active Directory; a senha deve ser alterada na rede corporativa.",
+      400,
+      "AD_PASSWORD_MANAGED",
+    );
+  }
 
   const passwordHash = await hashPassword(password);
   const updated = await prisma.user.update({

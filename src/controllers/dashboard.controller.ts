@@ -1,14 +1,8 @@
 import type { Request, Response } from "express";
-import {
-  addDaysISO,
-  formatDateLongBR,
-  nextHandoff,
-  toISODate,
-  zonedDateTimeToDate,
-} from "../lib/dates";
+import { addDaysISO, formatDateLongBR, nextHandoff, toISODate } from "../lib/dates";
 import { listEmployees } from "../services/employee.service";
 import { getScheduleOverview } from "../services/schedule.service";
-import { getSettingsOrNull } from "../services/settings.service";
+import { handoffLabel, getSettingsOrNull } from "../services/settings.service";
 
 export async function dashboard(req: Request, res: Response): Promise<void> {
   const [overview, settings, employees] = await Promise.all([
@@ -19,16 +13,9 @@ export async function dashboard(req: Request, res: Response): Promise<void> {
 
   const activeEmployees = employees.filter((employee) => employee.active);
   const current = overview.current;
-  const now = new Date();
-
-  let handoffDate: Date | null = null;
-  if (settings) {
-    const candidate = current
-      ? zonedDateTimeToDate(addDaysISO(toISODate(current.weekStart), 6), settings.handoffTime)
-      : nextHandoff(settings.handoffTime);
-    handoffDate =
-      candidate.getTime() > now.getTime() ? candidate : nextHandoff(settings.handoffTime);
-  }
+  const handoffTime = settings?.handoffTime ?? "10:00";
+  const handoffWeekday = settings?.handoffWeekday ?? 1;
+  const handoffDate = settings ? nextHandoff(handoffTime, handoffWeekday) : null;
 
   const upcoming = overview.upcoming.map((assignment) => ({
     assignment,
@@ -42,7 +29,9 @@ export async function dashboard(req: Request, res: Response): Promise<void> {
     upcoming,
     settings,
     handoffDate,
-    handoffTime: settings?.handoffTime ?? "12:00",
+    handoffTime,
+    handoffWeekday,
+    handoffLabel: handoffLabel(handoffWeekday, handoffTime),
     activeEmployees,
     totalEmployees: employees.length,
     onboarding: !settings || activeEmployees.length === 0,

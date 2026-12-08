@@ -25,8 +25,8 @@ Aplicados via Helmet:
 | `Permissions-Policy`           | Desabilita câmera, microfone, geolocalização, pagamento, USB etc.                          |
 | `X-Powered-By`                 | Removido (`app.disable`).                                                                  |
 
-A CSP permite estilos inline porque as cores dos técnicos são dinâmicas. Scripts só executam com o
-nonce gerado por requisição.
+A CSP permite estilos inline porque as cores dos técnicos são dinâmicas, aceita `data:` e imagens
+HTTPS para a logo e permite apenas scripts com o nonce gerado por requisição.
 
 ## CSRF
 
@@ -63,6 +63,25 @@ O token é regenerado no login (sessão recriada).
 - Requisitos: mínimo **12 caracteres**, com pelo menos uma letra e um número; diferente da atual.
 - `mustChangePassword` obriga a troca no primeiro acesso e após reset administrativo.
 
+## Active Directory (LDAP)
+
+- Integração **opcional** e desativada por padrão.
+- A senha de bind é armazenada criptografada com **AES-256-GCM**, usando uma chave derivada de
+  `SESSION_SECRET` (`scrypt`) e IV aleatório por gravação.
+- Trocar `SESSION_SECRET` invalida a senha de bind; nesse caso, informe-a novamente na interface.
+- A autenticação do usuário é feita em **bind próprio**, após localizar o DN com a conta de serviço.
+  A senha do usuário nunca é armazenada.
+- Usuários importados têm `authSource = AD` e `passwordHash = null`; a redefinição de senha local
+  é bloqueada para eles.
+- Grupos do AD são mapeados para perfis por regras configuráveis; o nome do grupo é comparado sem
+  acentos e sem diferenciar maiúsculas/minúsculas.
+- A importação ignora contas desativadas (`userAccountControl & 2`) e não sobrescreve contas locais
+  com o mesmo e-mail. O último administrador ativo não é rebaixado automaticamente.
+- Em `ldaps://`, o cliente aceita certificados internos (`rejectUnauthorized: false`). Em redes
+  críticas, prefira uma CA interna confiável e ajuste o cliente.
+- Upload de logo aceita PNG/JPEG/WEBP/GIF (máx. 300 KB). SVG é recusado no upload para evitar
+  execução de script em conteúdo same-origin; a logo padrão continua sendo um SVG embutido.
+
 ## Bloqueio de conta
 
 - **5 tentativas** incorretas bloqueiam a conta por **15 minutos**.
@@ -78,7 +97,9 @@ O token é regenerado no login (sessão recriada).
 | Ver painel/calendários/escala/técnicos | Sim          | Sim    | Sim   |
 | Ajustar escala                         | Não          | Sim    | Sim   |
 | Gerenciar técnicos                     | Não          | Sim    | Sim   |
-| Configurações                          | Não          | Não    | Sim   |
+| Ver feriados e escalas de horário      | Sim          | Sim    | Sim   |
+| Gerenciar feriados/escalas de horário  | Não          | Não    | Sim   |
+| Configurações / Active Directory       | Não          | Não    | Sim   |
 | Usuários                               | Não          | Não    | Sim   |
 | Auditoria                              | Não          | Não    | Sim   |
 
@@ -92,7 +113,7 @@ Proteções adicionais:
 ## Validação de entrada
 
 - Todos os formulários passam por **Zod**.
-- Limite de corpo: **64 KB** e 100 parâmetros.
+- Limite de corpo: **1 MB** para formulários (por causa da logo) e **64 KB** para JSON; 100 parâmetros.
 - Cores validadas como `#RRGGBB`.
 - Datas validadas como `YYYY-MM-DD` e segunda-feira quando aplicável.
 - IDs e e-mails normalizados.

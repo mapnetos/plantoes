@@ -7,13 +7,19 @@ técnico e permite ajustes manuais sem perder o histórico.
 ## O que o sistema faz
 
 - Cadastro de técnicos com nome, nome curto, setor, cor, contato e status.
-- Rodízio automático semanal: uma pessoa por semana, de segunda-feira até domingo às 12h (horário configurável).
+- Rodízio automático semanal, com dia e horário de passagem configuráveis (padrão: segunda às 10h).
 - Regra de alternância de setores: técnicos do mesmo setor não podem ocupar semanas consecutivas.
-- Calendário mensal com a cor do técnico em cada dia da semana.
-- Calendário anual com os 12 meses em miniaturas coloridas.
+- Calendário mensal e anual com domingo como primeira coluna, cores por técnico, feriados e expediente.
+- Painel flutuante de detalhes do dia (técnico, setor, período, horário e feriado), responsivo.
 - Ajustes manuais por semana, com validação da regra de setores e restauração do rodízio.
+- **Módulo Plantões** com submenus para calendários, escala, feriados e escalas de horário.
+- **Escalas de horário configuráveis**: modelo real (10–20 com almoço, sábado reduzido, domingo/feriado 8–12),
+  24×7, comercial e estendido, com criação/edição de escalas próprias.
+- **Cadastro de feriados** por CSV (`data,dia_semana,feriado,tipo`) ou manual, com filtro por ano.
+- **Logo e paleta de cores configuráveis**, com presets e upload de imagem.
+- **Active Directory (LDAP)** opcional: importação de usuários, login pela rede e regras grupo → perfil.
 - Cadastro de usuários com perfis **Administrador**, **Editor** e **Visualizador**.
-- Auditoria de login, alterações de escala, técnicos, usuários e configurações.
+- Auditoria de login, alterações de escala, técnicos, usuários, feriados, escalas e configurações.
 - Impressão colorida do mês, do ano e da escala.
 - Tema claro/escuro, layout responsivo e acessível.
 
@@ -27,6 +33,7 @@ técnico e permite ajustes manuais sem perder o histórico.
 | Banco       | PostgreSQL 16                           |
 | ORM         | Prisma 6                                |
 | Sessões     | PostgreSQL (`connect-pg-simple`)        |
+| LDAP        | `ldapts` (Active Directory opcional)    |
 | Proxy/HTTPS | Caddy 2                                 |
 | Container   | Docker + Docker Compose                 |
 
@@ -51,6 +58,8 @@ Edite o `.env` e defina, no mínimo:
 - `ACME_EMAIL` — e-mail para o certificado HTTPS do Caddy.
 - `COMPANY_NAME` — nome da sua empresa.
 - `COOKIE_SECURE=true` em HTTPS. Em HTTP local, use `false`.
+- `AD_URL`, `AD_BASE_DN`, `AD_BIND_DN`, `AD_BIND_PASSWORD` (opcionais) — bootstrap do Active Directory;
+  também pode ser configurado pela interface em **Configurações → Active Directory**.
 
 Depois:
 
@@ -82,21 +91,28 @@ docker compose down
 1. Entre com o administrador.
 2. Troque a senha inicial.
 3. Abra **Configurações** e confirme:
-   - nome da empresa;
+   - nome da empresa, logo e paleta de cores;
    - segunda-feira da âncora;
    - técnico que iniciou nessa data;
-   - horário da passagem (padrão `12:00`);
+   - dia e horário da passagem (padrão: segunda às `10:00`);
    - regra de alternância de setores.
-4. Abra **Técnicos** e substitua o cadastro provisório **“Técnico 2”** pelo nome real.
-5. Revise as cores e a ordem do rodízio.
-6. Confira o calendário mensal e anual.
+4. Abra **Plantões → Escalas de horário** e confira o modelo real:
+   - segunda a sexta: 10:00–12:00 e 14:00–20:00;
+   - sábado: 08:00–12:00 e 15:00–17:00;
+   - domingo e feriados: 08:00–12:00.
+5. Abra **Plantões → Feriados** e importe o CSV do ano.
+6. Abra **Técnicos** e substitua o cadastro provisório **“Técnico 2”** pelo nome real.
+7. Revise as cores e a ordem do rodízio.
+8. Confira o calendário mensal e anual.
 
 O seed inicial cria:
 
 - François, Técnico 2, Diniz e Rodger;
 - setores `Equipe A` e `Equipe B`;
 - âncora em **30/11/2026** com François;
-- troca aos domingos às **12:00**.
+- troca às **segundas às 10:00**;
+- escala de horário **Plantão estendido (real)**;
+- regras de AD `LADMI_LANSOFT` → Administrador e `n1_sustentacao` → Visualizador.
 
 A ordem e a âncora podem ser ajustadas em **Configurações** e **Técnicos**.
 
@@ -155,6 +171,7 @@ npm run prisma:deploy        # aplica migrações em produção
 - [Instalação no Coolify](docs/COOLIFY.md)
 - [Guia de uso](docs/USO.md)
 - [Regras de escala](docs/REGRAS-DE-ESCALA.md)
+- [Active Directory](docs/ACTIVE-DIRECTORY.md)
 - [Rotas e permissões](docs/ROTAS.md)
 - [Segurança](docs/SEGURANCA.md)
 - [Operação e backup](docs/OPERACAO.md)
@@ -179,10 +196,12 @@ Detalhes e recomendações em [docs/SEGURANCA.md](docs/SEGURANCA.md).
 
 ## Estado da validação
 
-O código foi validado com `lint`, `typecheck`, testes unitários, build e renderização de todas as
-views. O ambiente usado no desenvolvimento não tinha Docker instalado; por isso o `Dockerfile` e o
-`docker-compose.yml` foram revisados estaticamente e devem ser validados no servidor com
-`docker compose build` antes da subida em produção.
+A versão 1.1.0 foi validada com `lint`, `typecheck`, testes unitários (rodízio, calendário,
+feriados, escalas e regras de grupo), build e renderização de todas as views. O ambiente usado no
+desenvolvimento não tinha Docker nem PostgreSQL disponíveis; por isso a migração
+`20261209000000_branding_escalas_feriados_ad` deve ser aplicada e conferida no servidor/Coolify
+(`prisma migrate deploy`) antes da validação final. A conexão real com o Active Directory depende do
+acesso de rede e da senha da conta de bind.
 
 ## Pendências de personalização
 

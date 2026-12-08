@@ -48,8 +48,11 @@
                 <div class="person-cell">
                   <span class="avatar"><%= user.name.charAt(0).toUpperCase() %></span>
                   <div>
-                    <strong><%= user.name %><%= user.id === currentUserId ? " (você)" : "" %></strong>
-                    <span><%= user.email %></span>
+                    <strong>
+                      <%= user.name %><%= user.id === currentUserId ? " (você)" : "" %>
+                      <% if (user.authSource === "AD") { %><span class="badge badge-blue">AD</span><% } %>
+                    </strong>
+                    <span><%= user.email %><%= user.adUsername ? " · " + user.adUsername : "" %></span>
                   </div>
                 </div>
               </td>
@@ -62,7 +65,9 @@
                 <span class="badge <%= user.active ? "badge-success" : "badge-muted" %>"><%= user.active ? "Ativo" : "Inativo" %></span>
               </td>
               <td data-label="Senha">
-                <% if (user.mustChangePassword) { %>
+                <% if (user.authSource === "AD") { %>
+                  <span class="badge badge-blue">Active Directory</span>
+                <% } else if (user.mustChangePassword) { %>
                   <span class="badge badge-warning">Troca pendente</span>
                 <% } else { %>
                   <span class="muted">Definida</span>

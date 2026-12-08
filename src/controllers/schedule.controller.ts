@@ -20,7 +20,11 @@ import {
   resetYear,
   setManualAssignment,
 } from "../services/schedule.service";
-import { getRotationEmployees, getSettingsOrNull } from "../services/settings.service";
+import {
+  getRotationEmployees,
+  getSettingsOrNull,
+  handoffLabel,
+} from "../services/settings.service";
 import { validateRotation } from "../services/rotation.service";
 import { getYear } from "./helpers";
 
@@ -91,7 +95,9 @@ export async function index(req: Request, res: Response): Promise<void> {
     automationCount: rows.length - manualCount,
     yearOptions,
     totalWeeks: rows.length,
-    handoffTime: settings?.handoffTime ?? "12:00",
+    handoffTime: settings?.handoffTime ?? "10:00",
+    handoffWeekday: settings?.handoffWeekday ?? 1,
+    handoffLabel: handoffLabel(settings?.handoffWeekday ?? 1, settings?.handoffTime ?? "10:00"),
   });
 }
 
