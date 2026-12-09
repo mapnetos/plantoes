@@ -5,6 +5,7 @@ import { recordAudit } from "../lib/audit";
 import { AppError } from "../lib/errors";
 import { setFlash } from "../lib/flash";
 import { decryptSecret, encryptSecret } from "../lib/secrets";
+import { generatePublicToken } from "../lib/tokens";
 import {
   adGroupRuleSchema,
   adSettingsSchema,
@@ -43,6 +44,7 @@ interface SettingsFormValues {
   handoffTime: string;
   handoffWeekday: number;
   avoidSameSector: boolean;
+  publicCalendarEnabled: boolean;
 }
 
 interface AdFormValues {
@@ -71,6 +73,7 @@ function valuesFromSettings(settings: Settings | null): SettingsFormValues {
       handoffTime: "10:00",
       handoffWeekday: 1,
       avoidSameSector: true,
+      publicCalendarEnabled: false,
     };
   }
 
@@ -86,6 +89,7 @@ function valuesFromSettings(settings: Settings | null): SettingsFormValues {
     handoffTime: settings.handoffTime,
     handoffWeekday: settings.handoffWeekday,
     avoidSameSector: settings.avoidSameSector,
+    publicCalendarEnabled: settings.publicCalendarEnabled,
   };
 }
 
@@ -102,6 +106,7 @@ function valuesFromBody(body: Record<string, unknown>): SettingsFormValues {
     handoffTime: formString(body, "handoffTime", "10:00"),
     handoffWeekday: Number.parseInt(formString(body, "handoffWeekday", "1"), 10) || 0,
     avoidSameSector: formCheckbox(body, "avoidSameSector"),
+    publicCalendarEnabled: formCheckbox(body, "publicCalendarEnabled"),
   };
 }
 
@@ -369,6 +374,32 @@ export async function importAd(req: Request, res: Response): Promise<void> {
     );
   }
   res.redirect("/configuracoes#active-directory");
+}
+
+export async function regeneratePublicLink(req: Request, res: Response): Promise<void> {
+  const settings = await ensureSettings();
+  if (!settings) {
+    throw new AppError(
+      "Cadastre ao menos um técnico ativo antes de gerar o link público.",
+      409,
+      "NO_SETTINGS",
+    );
+  }
+
+  const token = generatePublicToken();
+  await prisma.settings.update({
+    where: { id: 1 },
+    data: { publicCalendarToken: token },
+  });
+
+  await recordAudit(req, {
+    action: "PUBLIC_LINK_REGENERATED",
+    entity: "Settings",
+    entityId: "1",
+  });
+
+  setFlash(req, "success", "Novo link público gerado. O link anterior deixou de funcionar.");
+  res.redirect("/configuracoes#public-page");
 }
 
 export async function createAdGroupRule(req: Request, res: Response): Promise<void> {

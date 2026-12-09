@@ -107,6 +107,18 @@ O menu **Plantões** agrupa:
 
 A estrutura foi criada como módulo para permitir adicionar outros módulos no futuro.
 
+## Página pública de plantões
+
+Em **Configurações → Página pública de plantões** o administrador pode:
+
+- habilitar/desabilitar a visualização pública;
+- copiar o link tokenizado;
+- gerar um novo link, invalidando o anterior.
+
+A página abre sem login em `/publico/plantoes/<token>` e mostra apenas a escala (mês, técnicos,
+setores, cores, feriados e horários). Não mostra e-mails, telefones, usuários, auditoria nem
+configurações. Detalhes em [Página pública](PAGINA-PUBLICA.md).
+
 ## Feriados
 
 Em **Plantões → Feriados**:

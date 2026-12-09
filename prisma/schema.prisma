@@ -101,6 +101,10 @@ model Settings {
   adUserFilter         String?
   adDefaultRole        Role    @default(VIEWER)
 
+  // Página pública somente leitura (link com token).
+  publicCalendarEnabled Boolean @default(false)
+  publicCalendarToken   String? @unique
+
   createdAt        DateTime @default(now())
   updatedAt        DateTime @updatedAt
 

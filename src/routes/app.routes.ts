@@ -23,6 +23,7 @@ import {
   createAdGroupRule,
   deleteAdGroupRule,
   importAd,
+  regeneratePublicLink,
   show as showSettings,
   testAd,
   update as updateSettings,
@@ -94,6 +95,7 @@ router.post("/funcionarios/:id", requireEditor, asyncHandler(updateEmployee));
 
 router.get("/configuracoes", requireAdmin, asyncHandler(showSettings));
 router.post("/configuracoes", requireAdmin, asyncHandler(updateSettings));
+router.post("/configuracoes/publico/regerar", requireAdmin, asyncHandler(regeneratePublicLink));
 router.post("/configuracoes/ad", requireAdmin, asyncHandler(updateAd));
 router.post("/configuracoes/ad/testar", requireAdmin, asyncHandler(testAd));
 router.post("/configuracoes/ad/importar", requireAdmin, asyncHandler(importAd));

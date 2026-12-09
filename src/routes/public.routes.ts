@@ -1,12 +1,14 @@
 import { Router } from "express";
 import { asyncHandler } from "../lib/asyncHandler";
 import { healthz } from "../controllers/health.controller";
+import { publicMonth } from "../controllers/public.controller";
 import { securityTxt } from "../middleware/security";
 import { getLogo } from "../services/settings.service";
 
 const router = Router();
 
 router.get("/healthz", asyncHandler(healthz));
+router.get("/publico/plantoes/:token", asyncHandler(publicMonth));
 
 router.get(
   "/branding/logo",

@@ -22,6 +22,7 @@
     setupBranding();
     setupScheduleEditor();
     setupCalendarPopover();
+    setupCopyButtons();
     focusFirstError();
   });
 
@@ -535,6 +536,50 @@
 
     window.addEventListener("scroll", position, { passive: true });
     window.addEventListener("resize", position);
+  }
+
+  function setupCopyButtons() {
+    document.querySelectorAll("[data-copy]").forEach(function (button) {
+      button.addEventListener("click", function () {
+        var target = document.getElementById(button.getAttribute("data-copy"));
+        if (!target) return;
+        var value = target.value || target.textContent || "";
+
+        function done() {
+          var original = button.textContent;
+          button.textContent = "Copiado!";
+          window.setTimeout(function () {
+            button.textContent = original;
+          }, 1800);
+        }
+
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard
+            .writeText(value)
+            .then(done)
+            .catch(function () {
+              target.focus();
+              target.select();
+            });
+          return;
+        }
+
+        target.focus();
+        target.select();
+        try {
+          document.execCommand("copy");
+          done();
+        } catch {
+          /* seleção manual */
+        }
+      });
+    });
+
+    document.querySelectorAll("[data-select-on-focus]").forEach(function (input) {
+      input.addEventListener("focus", function () {
+        input.select();
+      });
+    });
   }
 
   function focusFirstError() {

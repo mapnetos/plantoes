@@ -6,6 +6,7 @@ import { normalizeHex } from "../lib/colors";
 import { AppError } from "../lib/errors";
 import { prisma } from "../lib/prisma";
 import { startOfWeekISO, todayISO, toISODate } from "../lib/dates";
+import { generatePublicToken } from "../lib/tokens";
 import { parseLogoDataUri } from "../lib/uploads";
 import type { SettingsInput } from "../lib/validation";
 import { validateRotation, type RotationEmployee } from "./rotation.service";
@@ -181,7 +182,13 @@ export async function saveSettings(input: SettingsInput): Promise<SettingsWithAn
 
   const existing = await prisma.settings.findUnique({
     where: { id: 1 },
-    select: { logoData: true, logoMime: true, logoUrl: true, defaultScheduleId: true },
+    select: {
+      logoData: true,
+      logoMime: true,
+      logoUrl: true,
+      defaultScheduleId: true,
+      publicCalendarToken: true,
+    },
   });
 
   let logoData = existing?.logoData ?? null;
@@ -204,6 +211,8 @@ export async function saveSettings(input: SettingsInput): Promise<SettingsWithAn
   }
 
   const defaultSchedule = existing?.defaultScheduleId ? null : await getDefaultSchedule();
+  const publicCalendarToken =
+    existing?.publicCalendarToken ?? (input.publicCalendarEnabled ? generatePublicToken() : null);
 
   const saved = await prisma.settings.upsert({
     where: { id: 1 },
@@ -222,6 +231,8 @@ export async function saveSettings(input: SettingsInput): Promise<SettingsWithAn
       handoffWeekday: input.handoffWeekday,
       avoidSameSector: input.avoidSameSector,
       defaultScheduleId: existing?.defaultScheduleId ?? defaultSchedule?.id ?? null,
+      publicCalendarEnabled: input.publicCalendarEnabled,
+      publicCalendarToken,
     },
     create: {
       id: 1,
@@ -239,6 +250,8 @@ export async function saveSettings(input: SettingsInput): Promise<SettingsWithAn
       handoffWeekday: input.handoffWeekday,
       avoidSameSector: input.avoidSameSector,
       defaultScheduleId: defaultSchedule?.id ?? null,
+      publicCalendarEnabled: input.publicCalendarEnabled,
+      publicCalendarToken,
     },
     include: { anchorEmployee: true },
   });

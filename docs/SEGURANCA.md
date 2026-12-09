@@ -63,6 +63,15 @@ O token é regenerado no login (sessão recriada).
 - Requisitos: mínimo **12 caracteres**, com pelo menos uma letra e um número; diferente da atual.
 - `mustChangePassword` obriga a troca no primeiro acesso e após reset administrativo.
 
+## Página pública
+
+- Desativada por padrão.
+- Habilitada apenas por administrador e protegida por token aleatório de 24 bytes (base64url).
+- Somente leitura, sem sessão e sem dados sensíveis (sem e-mail, telefone, usuários ou auditoria).
+- `noindex, nofollow, noarchive` e `robots.txt` bloqueiam indexação.
+- Token pode ser revogado com **Gerar novo link**; desabilitar a opção também bloqueia o acesso.
+- O token na URL deve ser tratado como uma credencial de acesso.
+
 ## Active Directory (LDAP)
 
 - Integração **opcional** e desativada por padrão.

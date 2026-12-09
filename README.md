@@ -17,6 +17,8 @@ técnico e permite ajustes manuais sem perder o histórico.
   24×7, comercial e estendido, com criação/edição de escalas próprias.
 - **Cadastro de feriados** por CSV (`data,dia_semana,feriado,tipo`) ou manual, com filtro por ano.
 - **Logo e paleta de cores configuráveis**, com presets e upload de imagem.
+- **Página pública somente leitura** com link tokenizado, sem login, habilitável/desabilitável nas
+  configurações e com opção de gerar novo link.
 - **Active Directory (LDAP)** opcional: importação de usuários, login pela rede, regras grupo → perfil,
   StartTLS/LDAP signing e revalidação de sessão para refletir grupos e desativação de contas.
 - Cadastro de usuários com perfis **Administrador**, **Editor** e **Visualizador**.
@@ -190,6 +192,7 @@ Não há arquivos de instalação ou binários versionados no projeto.
 - [Instalação e configuração](docs/INSTALACAO.md)
 - [Instalação no Coolify](docs/COOLIFY.md)
 - [Guia de uso](docs/USO.md)
+- [Página pública de plantões](docs/PAGINA-PUBLICA.md)
 - [Regras de escala](docs/REGRAS-DE-ESCALA.md)
 - [Active Directory](docs/ACTIVE-DIRECTORY.md)
 - [Rotas e permissões](docs/ROTAS.md)
@@ -216,7 +219,7 @@ Detalhes e recomendações em [docs/SEGURANCA.md](docs/SEGURANCA.md).
 
 ## Estado da validação
 
-A versão 1.1.4 foi validada com `lint`, `typecheck`, testes unitários (rodízio, calendário,
+A versão 1.2.0 foi validada com `lint`, `typecheck`, testes unitários (rodízio, calendário,
 feriados, escalas e regras de grupo), build e renderização de todas as views. O ambiente usado no
 desenvolvimento não tinha Docker nem PostgreSQL disponíveis; por isso a migração
 `20261209000000_branding_escalas_feriados_ad` deve ser aplicada e conferida no servidor/Coolify

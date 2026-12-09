@@ -7,6 +7,15 @@ import { AppError } from "../lib/errors";
 
 const UNSAFE_METHODS = new Set(["POST", "PUT", "PATCH", "DELETE"]);
 
+/** GETs públicos que não renderizam formulário nem precisam de sessão/CSRF. */
+const PUBLIC_GET_PREFIXES = [
+  "/publico/",
+  "/branding/logo",
+  "/healthz",
+  "/.well-known/",
+  "/robots.txt",
+];
+
 /**
  * "same-origin" evita que o Chrome envie "Origin: null" em POSTs de formulário
  * (comportamento observado com "no-referrer"), sem vazar caminhos para outros sites.
@@ -72,6 +81,13 @@ export function noStore(_req: Request, res: Response, next: NextFunction): void 
  */
 export function csrfProtection(req: Request, res: Response, next: NextFunction): void {
   if (!UNSAFE_METHODS.has(req.method)) {
+    if (PUBLIC_GET_PREFIXES.some((prefix) => req.path.startsWith(prefix))) {
+      // Não cria sessão anônima para a página pública/health/robots.
+      res.locals.csrfToken = "";
+      next();
+      return;
+    }
+
     const token = ensureCsrfToken(req);
     res.locals.csrfToken = token;
     next();

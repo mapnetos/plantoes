@@ -112,6 +112,7 @@ export const settingsSchema = z.object({
     .min(0, "Informe um dia da semana válido.")
     .max(6, "Informe um dia da semana válido."),
   avoidSameSector: checkboxSchema,
+  publicCalendarEnabled: checkboxSchema,
 });
 
 export const adSettingsSchema = z.object({

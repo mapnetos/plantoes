@@ -39,7 +39,7 @@
   </div>
 <% } %>
 
-<form method="post" action="/configuracoes" class="form-layout" data-branding-form>
+<form id="settings-form" method="post" action="/configuracoes" class="form-layout" data-branding-form>
   <input type="hidden" name="_csrf" value="<%= csrfToken %>" />
   <input type="hidden" name="logoData" value="" data-logo-data />
   <input type="hidden" name="themePreset" value="<%= values.themePreset %>" data-theme-preset />
@@ -90,6 +90,59 @@
         <p class="field-hint">Se você enviar um arquivo, ele tem prioridade sobre a URL.</p>
         <% if (fieldErrors.logoUrl) { %><p class="field-error"><%= fieldErrors.logoUrl %></p><% } %>
       </div>
+    </section>
+
+    <% const publicLink = settings && settings.publicCalendarToken
+      ? appUrl.replace(/\/$/, "") + "/publico/plantoes/" + settings.publicCalendarToken
+      : null; %>
+    <section class="card form-card" id="public-page">
+      <div class="card-head">
+        <div>
+          <h3>Página pública de plantões</h3>
+          <p>Um link somente leitura para compartilhar a escala sem exigir login.</p>
+        </div>
+        <span class="badge <%= values.publicCalendarEnabled ? "badge-success" : "badge-muted" %>">
+          <%= values.publicCalendarEnabled ? "Ativa" : "Desativada" %>
+        </span>
+      </div>
+
+      <div class="field field--check">
+        <label class="check-row">
+          <input type="checkbox" name="publicCalendarEnabled" <%= values.publicCalendarEnabled ? "checked" : "" %> />
+          <span>
+            <strong>Habilitar página pública</strong>
+            <small>
+              Exibe somente nomes, setores, cores, semanas, feriados e horários.
+              Não mostra e-mails, telefones, usuários, auditoria nem configurações.
+            </small>
+          </span>
+        </label>
+      </div>
+
+      <% if (publicLink) { %>
+        <div class="field">
+          <label for="public-link">Link para compartilhar</label>
+          <div class="copy-field">
+            <input id="public-link" type="text" readonly value="<%= publicLink %>" data-select-on-focus />
+            <button class="btn btn-light btn-sm" type="button" data-copy="public-link">Copiar link</button>
+          </div>
+          <p class="field-hint">
+            O link é tokenizado. Quem tiver o endereço consegue visualizar; não é indexado por buscadores.
+            Ao desabilitar, o link deixa de abrir a página.
+          </p>
+        </div>
+
+        <div class="form-actions form-actions--horizontal">
+          <button class="btn btn-light btn-sm" type="submit" formaction="/configuracoes/publico/regerar" formmethod="post" formnovalidate data-confirm="Gerar um novo link público? O link atual deixará de funcionar.">
+            <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M20 12a8 8 0 1 1-2.3-5.7M20 4v5h-5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            Gerar novo link
+          </button>
+        </div>
+      <% } else { %>
+        <p class="field-hint">
+          Marque a opção acima e clique em <strong>Salvar configurações</strong> para gerar o primeiro link.
+        </p>
+      <% } %>
     </section>
 
     <section class="card form-card">

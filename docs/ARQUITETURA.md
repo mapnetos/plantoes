@@ -67,7 +67,8 @@ EJS com `express-ejs-layouts`:
 - `views/layouts/auth.ejs`: shell de login/erros não autenticados.
 - `views/partials`: sidebar recolhível, topbar, tabs de configuração, popover do calendário e flash.
 - `views/<domínio>`: dashboard, módulo `modules/`, calendário, técnicos, escala, feriados,
-  escalas de horário, configurações, usuários, auditoria, conta e erros.
+  escalas de horário, configurações, usuários, auditoria, conta, `public/` e erros.
+- `views/layouts/public.ejs`: shell independente, sem sidebar/login, para o link público.
 - `public/css/app.css`: design system, tema escuro, componentes do módulo e impressão.
 - `public/js/app.js`: sidebar (recolher/expandir), tema, confirmações, logo/paleta, editor de
   escalas, popover do calendário, senha e impressão.
@@ -135,6 +136,7 @@ Registro único (`id = 1`):
 - `handoffWeekday` (0=domingo … 6=sábado) e `handoffTime` (`HH:MM`, padrão `10:00`);
 - `avoidSameSector`;
 - `defaultScheduleId` (escala de horário padrão);
+- `publicCalendarEnabled` e `publicCalendarToken` (link público somente leitura);
 - campos `ad*` (URL, base DN, bind criptografado, filtro, domínio, perfil padrão e flag).
 
 ### `WorkSchedule`

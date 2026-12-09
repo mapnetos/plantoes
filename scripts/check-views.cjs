@@ -68,6 +68,8 @@ const settings = {
   handoffTime: "10:00",
   handoffWeekday: 1,
   avoidSameSector: true,
+  publicCalendarEnabled: false,
+  publicCalendarToken: "public-token-example",
   createdAt: new Date("2026-11-30T00:00:00.000Z"),
   updatedAt: new Date("2026-11-30T00:00:00.000Z"),
   anchorEmployee: employee,
@@ -197,7 +199,7 @@ const brandingPalette = {
 const common = {
   appName: "Plantões",
   companyName: "Empresa Exemplo",
-  appVersion: "1.1.4",
+  appVersion: "1.2.0",
   branding,
   brandingPalette,
   brandPresets: [
@@ -422,6 +424,7 @@ const pages = [
         handoffTime: "10:00",
         handoffWeekday: 1,
         avoidSameSector: true,
+        publicCalendarEnabled: false,
       },
       fieldErrors: {},
       formError: null,
@@ -440,6 +443,28 @@ const pages = [
       adError: null,
       adRules: [adRule],
       activeTab: "geral",
+    },
+  ],
+  [
+    "public/plantoes.ejs",
+    {
+      layout: "layouts/public",
+      title: "Plantões",
+      token: "public-token-example",
+      year: 2026,
+      month: 12,
+      weeks: [week],
+      summary: [{ employee, weeks: 2, firstWeek: "2026-12-07", lastWeek: "2026-12-14" }],
+      previous: { year: 2026, month: 11 },
+      next: { year: 2027, month: 1 },
+      isCurrentMonth: true,
+      today: "2026-12-08",
+      handoffTime: "10:00",
+      handoffWeekday: 1,
+      handoffLabel: "Segunda-feira às 10:00",
+      scheduleName: schedule.name,
+      current: assignment,
+      upcoming: [assignment],
     },
   ],
   [
@@ -652,6 +677,21 @@ async function main() {
   );
   assertReferrerPolicy(mainLayout, "layout.ejs");
   console.log("OK layout.ejs + dashboard/index.ejs");
+
+  const publicPage = pages.find(([file]) => file === "public/plantoes.ejs");
+  if (publicPage) {
+    const publicBody = await renderPage(publicPage[0], publicPage[1]);
+    const publicLayout = await ejs.renderFile(
+      path.join(views, "layouts/public.ejs"),
+      { ...common, ...publicPage[1], title: "Plantões", body: publicBody },
+      { root: views },
+    );
+    assertReferrerPolicy(publicLayout, "layouts/public.ejs");
+    if (!publicLayout.includes('name="robots" content="noindex, nofollow, noarchive"')) {
+      throw new Error("layouts/public.ejs: a página pública deve ter meta robots noindex.");
+    }
+    console.log("OK layouts/public.ejs + public/plantoes.ejs");
+  }
 
   const errorBody = await renderPage("errors/error.ejs", pages.at(-1)[1]);
   await ejs.renderFile(

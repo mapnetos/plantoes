@@ -4,6 +4,24 @@ Todas as mudanças relevantes do projeto são registradas aqui.
 O formato segue [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/) e o projeto usa
 [Versionamento Semântico](https://semver.org/lang/pt-BR/).
 
+## [1.2.0] - 2026-12-09
+
+### Adicionado
+
+- **Página pública de plantões** em `/publico/plantoes/<token>`, sem login.
+- Link **tokenizado** (não adivinhável), com opção de habilitar/desabilitar e **gerar novo link**
+  em Configurações.
+- Visualização pública somente leitura: mês com domingo primeiro, técnico/setor/cor, semanas,
+  feriados, expediente, plantão atual e próximas semanas.
+- Nenhum dado sensível é exposto: sem e-mails, telefones, usuários, auditoria ou configurações.
+- Página com `noindex, nofollow`, `robots.txt` bloqueado e sem links administrativos.
+- Nova migração `20261209120000_public_calendar`.
+
+### Alterado
+
+- Configurações ganharam o cartão **Página pública de plantões** com link copiável.
+- Ajustes de layout responsivo para a visualização pública.
+
 ## [1.1.4] - 2026-12-09
 
 ### Adicionado

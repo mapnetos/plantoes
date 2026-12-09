@@ -1,0 +1,172 @@
+<div class="public-page-heading">
+  <div>
+    <p class="eyebrow">Plantões</p>
+    <h1><%= monthLabel(month - 1) %> de <%= year %></h1>
+    <p class="page-subtitle">Escala de plantões da equipe. Visualização somente leitura.</p>
+  </div>
+  <div class="page-actions">
+    <div class="segmented" role="group" aria-label="Navegação do mês">
+      <a class="segmented-btn" href="/publico/plantoes/<%= token %>?year=<%= previous.year %>&month=<%= previous.month %>" aria-label="Mês anterior">
+        <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="m15 6-6 6 6 6" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      </a>
+      <% if (!isCurrentMonth) { %>
+        <a class="segmented-btn segmented-btn--text" href="/publico/plantoes/<%= token %>">Hoje</a>
+      <% } %>
+      <a class="segmented-btn" href="/publico/plantoes/<%= token %>?year=<%= next.year %>&month=<%= next.month %>" aria-label="Próximo mês">
+        <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="m9 6 6 6-6 6" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      </a>
+    </div>
+  </div>
+</div>
+
+<% if (current) { %>
+  <section class="hero-current module-hero" style="--accent: <%= current.employee.color %>; --accent-soft: <%= current.employee.color %>1f;">
+    <div class="hero-current-main">
+      <div class="hero-current-top">
+        <span class="live-dot" aria-hidden="true"></span>
+        <span class="eyebrow">Plantão atual</span>
+      </div>
+      <div class="hero-person">
+        <span class="avatar avatar--xl" style="background: <%= current.employee.color %>; color: <%= contrastColor(current.employee.color) %>;">
+          <%= current.employee.name.charAt(0).toUpperCase() %>
+        </span>
+        <div>
+          <h2><%= current.employee.name %></h2>
+          <p><%= current.employee.sector %></p>
+        </div>
+      </div>
+      <div class="hero-period">
+        <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M7 3v3m10-3v3M4 9h16M5 5h14a1 1 0 0 1 1 1v13a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1Z" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg>
+        <span><%= weekRangeShort(current.weekStart.toISOString().slice(0, 10), handoffWeekday) %></span>
+      </div>
+    </div>
+    <aside class="hero-current-side">
+      <span class="hero-side-label">Próxima troca</span>
+      <strong class="hero-side-date"><%= handoffLabel %></strong>
+      <p>O próximo técnico assume no dia e horário configurados.</p>
+      <div class="hero-side-divider"></div>
+      <span class="hero-side-label">Escala de horário</span>
+      <strong class="hero-side-value"><%= scheduleName %></strong>
+    </aside>
+  </section>
+<% } else { %>
+  <section class="alert alert--warning" role="alert">
+    <span class="alert-text">A escala ainda não foi configurada.</span>
+  </section>
+<% } %>
+
+<% if (summary.length > 0) { %>
+  <section class="month-legend" aria-label="Técnicos no mês">
+    <% summary.forEach(function(item) { %>
+      <article class="month-legend-item" style="--tech: <%= item.employee.color %>;">
+        <span class="color-dot color-dot--lg" style="background: <%= item.employee.color %>;" aria-hidden="true"></span>
+        <div>
+          <strong><%= item.employee.name %></strong>
+          <span><%= item.employee.sector %> · <%= item.weeks %> semana<%= item.weeks > 1 ? "s" : "" %></span>
+        </div>
+        <span class="month-legend-period">
+          <% if (item.weeks > 1) { %>
+            <%= formatDateBR(item.firstWeek, "dd/MM") %> … <%= formatDateBR(item.lastWeek, "dd/MM") %>
+          <% } else { %>
+            <%= weekRangeShort(item.firstWeek, handoffWeekday) %>
+          <% } %>
+        </span>
+      </article>
+    <% }) %>
+  </section>
+<% } %>
+
+<section class="card calendar-card">
+  <div class="calendar-toolbar">
+    <div>
+      <strong><%= monthLabel(month - 1) %> <%= year %></strong>
+      <span>Dom–sáb · troca <%= handoffLabel %> · escala <%= scheduleName %></span>
+    </div>
+    <div class="calendar-key">
+      <span class="key-item"><span class="key-swatch key-swatch--today"></span>Hoje</span>
+      <span class="key-item"><span class="key-swatch key-swatch--holiday"></span>Feriado</span>
+      <span class="key-item"><span class="key-swatch key-swatch--out"></span>Fora do mês</span>
+    </div>
+  </div>
+
+  <div class="calendar" role="grid" aria-label="Calendário de plantões de <%= monthLabel(month - 1) %> de <%= year %>">
+    <div class="cal-head" role="row">
+      <% weekdayLabels.forEach(function(label, index) { %>
+        <div class="cal-head-cell" role="columnheader"><span class="cal-head-full"><%= label %></span><span class="cal-head-short"><%= weekdayShort[index] %></span></div>
+      <% }) %>
+    </div>
+
+    <% weeks.forEach(function(week) { %>
+      <div class="cal-week" role="row">
+        <% week.days.forEach(function(day) { %>
+          <% const employee = day.employee; %>
+          <% const holiday = day.holiday; %>
+          <% const dateLong = formatDateBR(day.isoDate) + " · " + formatWeekdayBR(day.isoDate); %>
+          <div
+            class="cal-day <%= day.inMonth ? "is-in" : "is-out" %> <%= day.isToday ? "is-today" : "" %> <%= day.isWeekend ? "is-weekend" : "" %> <%= day.weekStart === day.isoDate ? "is-week-start" : "" %> <%= holiday ? "is-holiday" : "" %>"
+            role="gridcell"
+            tabindex="0"
+            data-calendar-detail
+            data-date="<%= day.isoDate %>"
+            data-date-label="<%= dateLong %>"
+            data-tech="<%= employee ? employee.name : "" %>"
+            data-sector="<%= employee ? employee.sector : "" %>"
+            data-color="<%= employee ? employee.color : "" %>"
+            data-period="<%= employee ? weekRangeShort(day.weekStart, handoffWeekday) : "" %>"
+            data-hours="<%= day.hours %>"
+            data-schedule="<%= scheduleName %>"
+            data-holiday="<%= holiday ? holiday.name + " (" + holiday.type + ")" : "" %>"
+            <% if (employee) { %>style="--tech: <%= employee.color %>; --tech-soft: <%= employee.color %>1a; --tech-line: <%= employee.color %>;"<% } %>
+            title="<%= dateLong %><%= employee ? " · " + employee.name + " · " + employee.sector : " · sem plantão definido" %><%= holiday ? " · " + holiday.name : "" %>"
+            aria-label="<%= day.day %> de <%= monthLabel(month - 1) %>: <%= employee ? employee.name : "sem plantão definido" %><%= holiday ? ", feriado " + holiday.name : "" %>, expediente <%= day.hours %>"
+          >
+            <span class="cal-day-number"><%= day.day %></span>
+            <% if (holiday) { %>
+              <span class="cal-holiday-flag" title="<%= holiday.name %>"><span aria-hidden="true">★</span><%= holiday.type %></span>
+            <% } %>
+            <% if (employee && day.inMonth) { %>
+              <span class="cal-day-tech"><%= employee.name %></span>
+            <% } %>
+            <span class="cal-day-hours"><%= day.hours %></span>
+            <% if (day.isToday) { %><span class="cal-today-label">Hoje</span><% } %>
+          </div>
+        <% }) %>
+      </div>
+    <% }) %>
+  </div>
+
+  <div class="calendar-note">
+    <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="12" cy="12" r="9" stroke="currentColor" stroke-width="1.7"/><path d="M12 11v5m0-8h.01" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+    <p>
+      A exibição vai de domingo a sábado. A troca de plantão ocorre <strong><%= handoffLabel %></strong>.
+      Clique em um dia para ver o técnico, o período e o expediente.
+    </p>
+  </div>
+</section>
+
+<% if (upcoming.length > 0) { %>
+  <section class="card public-upcoming">
+    <div class="card-head">
+      <div>
+        <h3>Próximas semanas</h3>
+        <p>Sequência do rodízio a partir da semana atual.</p>
+      </div>
+    </div>
+    <ul class="week-list">
+      <% upcoming.slice(0, 5).forEach(function(item) { %>
+        <li class="week-item" style="--tech: <%= item.employee.color %>;">
+          <span class="week-item-bar" aria-hidden="true"></span>
+          <span class="avatar avatar--sm" style="background: <%= item.employee.color %>; color: <%= contrastColor(item.employee.color) %>;">
+            <%= item.employee.name.charAt(0).toUpperCase() %>
+          </span>
+          <div class="week-item-main">
+            <strong><%= item.employee.name %></strong>
+            <span><%= weekRangeShort(item.weekStart.toISOString().slice(0, 10), handoffWeekday) %></span>
+          </div>
+        </li>
+      <% }) %>
+    </ul>
+  </section>
+<% } %>
+
+<%- include("../partials/calendar-popover") %>

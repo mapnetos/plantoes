@@ -18,6 +18,7 @@ Todas as rotas da aplicação usam o prefixo `/`. Rotas autenticadas passam por 
 | ------ | --------------------------- | --------- | --------------------------------------------------------------- |
 | GET    | `/healthz`                  | Público   | Verifica a conexão com o banco. Retorna `200` ou `503` em JSON. |
 | GET    | `/branding/logo`            | Público   | Serve a logo cadastrada (PNG/JPEG/WEBP/GIF) com cache curto.    |
+| GET    | `/publico/plantoes/:token`  | Público   | Página somente leitura da escala, se habilitada e token válido. |
 | GET    | `/.well-known/security.txt` | Público   | Contato de segurança no formato padrão.                         |
 | GET    | `/robots.txt`               | Público   | Bloqueia indexação (`Disallow: /`).                             |
 
@@ -91,6 +92,7 @@ Todas as rotas da aplicação usam o prefixo `/`. Rotas autenticadas passam por 
 | ------ | -------------------------------------- | --------- | ------------------------------------------- |
 | GET    | `/configuracoes`                       | Admin     | Identidade, logo, paleta, âncora e AD.      |
 | POST   | `/configuracoes`                       | Admin     | Atualiza identidade, cores, âncora e troca. |
+| POST   | `/configuracoes/publico/regerar`       | Admin     | Gera um novo token do link público.         |
 | POST   | `/configuracoes/ad`                    | Admin     | Salva configuração do Active Directory.     |
 | POST   | `/configuracoes/ad/testar`             | Admin     | Testa bind e leitura do LDAP.               |
 | POST   | `/configuracoes/ad/importar`           | Admin     | Importa/atualiza usuários do AD.            |
