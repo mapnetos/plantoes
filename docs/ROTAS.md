@@ -14,13 +14,14 @@ Todas as rotas da aplicação usam o prefixo `/`. Rotas autenticadas passam por 
 
 ## Rotas públicas
 
-| Método | Caminho                     | Permissão | Descrição                                                       |
-| ------ | --------------------------- | --------- | --------------------------------------------------------------- |
-| GET    | `/healthz`                  | Público   | Verifica a conexão com o banco. Retorna `200` ou `503` em JSON. |
-| GET    | `/branding/logo`            | Público   | Serve a logo cadastrada (PNG/JPEG/WEBP/GIF) com cache curto.    |
-| GET    | `/publico/plantoes/:token`  | Público   | Página somente leitura da escala, se habilitada e token válido. |
-| GET    | `/.well-known/security.txt` | Público   | Contato de segurança no formato padrão.                         |
-| GET    | `/robots.txt`               | Público   | Bloqueia indexação (`Disallow: /`).                             |
+| Método | Caminho                        | Permissão | Descrição                                                       |
+| ------ | ------------------------------ | --------- | --------------------------------------------------------------- |
+| GET    | `/healthz`                     | Público   | Verifica a conexão com o banco. Retorna `200` ou `503` em JSON. |
+| GET    | `/branding/logo`               | Público   | Serve a logo cadastrada (PNG/JPEG/WEBP/GIF) com cache curto.    |
+| GET    | `/publico/plantoes/:token`     | Público   | Página somente leitura da escala, se habilitada e token válido. |
+| GET    | `/publico/plantoes/:token/ano` | Público   | Visão anual somente leitura da escala.                          |
+| GET    | `/.well-known/security.txt`    | Público   | Contato de segurança no formato padrão.                         |
+| GET    | `/robots.txt`                  | Público   | Bloqueia indexação (`Disallow: /`).                             |
 
 ## Autenticação
 

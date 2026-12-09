@@ -15,6 +15,7 @@ Formato:
 
 ```text
 https://seu-dominio/publico/plantoes/<token>
+https://seu-dominio/publico/plantoes/<token>/ano
 ```
 
 O token é gerado automaticamente, é aleatório e não pode ser adivinhado. Quem tiver o link consegue
@@ -23,6 +24,7 @@ visualizar a escala.
 ## O que a página mostra
 
 - mês atual, com navegação para mês anterior/próximo;
+- **visão anual** com os 12 meses em miniaturas;
 - domingo como primeira coluna;
 - técnico, setor e cor de cada semana;
 - expediente do dia;

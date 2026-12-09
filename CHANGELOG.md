@@ -4,6 +4,15 @@ Todas as mudanças relevantes do projeto são registradas aqui.
 O formato segue [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/) e o projeto usa
 [Versionamento Semântico](https://semver.org/lang/pt-BR/).
 
+## [1.2.2] - 2026-12-09
+
+### Adicionado
+
+- **Visão anual na página pública**: link `/publico/plantoes/<token>/ano`, com os 12 meses em
+  miniaturas, legenda, feriados e navegação de ano.
+- Botão **Ver ano** no calendário público mensal e **Ver mês** no anual.
+- Clique nos dias do ano público abre o mesmo painel flutuante de detalhes.
+
 ## [1.2.1] - 2026-12-09
 
 ### Corrigido

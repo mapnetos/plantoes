@@ -199,7 +199,7 @@ const brandingPalette = {
 const common = {
   appName: "Plantões",
   companyName: "Empresa Exemplo",
-  appVersion: "1.2.1",
+  appVersion: "1.2.2",
   branding,
   brandingPalette,
   brandPresets: [
@@ -469,6 +469,34 @@ const pages = [
     },
   ],
   [
+    "public/ano.ejs",
+    {
+      layout: "layouts/public",
+      title: "Calendário anual 2026",
+      token: "public-token-example",
+      year: 2026,
+      months: Array.from({ length: 12 }, (_, index) => ({
+        index,
+        label: common.monthLabels[index],
+        weeks: [week],
+      })),
+      legend: [
+        { employee, weeks: 10 },
+        { employee: secondEmployee, weeks: 8 },
+      ],
+      holidayCount: 1,
+      handoffTime: "10:00",
+      handoffWeekday: 1,
+      handoffLabel: "Segunda-feira às 10:00",
+      scheduleName: schedule.name,
+      previousYear: 2025,
+      nextYear: 2027,
+      isCurrentYear: true,
+      currentMonth: 12,
+      today: "2026-12-08",
+    },
+  ],
+  [
     "modules/plantoes.ejs",
     {
       title: "Plantões",
@@ -692,6 +720,18 @@ async function main() {
       throw new Error("layouts/public.ejs: a página pública deve ter meta robots noindex.");
     }
     console.log("OK layouts/public.ejs + public/plantoes.ejs");
+  }
+
+  const publicYear = pages.find(([file]) => file === "public/ano.ejs");
+  if (publicYear) {
+    const publicYearBody = await renderPage(publicYear[0], publicYear[1]);
+    const publicYearLayout = await ejs.renderFile(
+      path.join(views, "layouts/public.ejs"),
+      { ...common, ...publicYear[1], body: publicYearBody },
+      { root: views },
+    );
+    assertReferrerPolicy(publicYearLayout, "layouts/public.ejs + ano");
+    console.log("OK layouts/public.ejs + public/ano.ejs");
   }
 
   const errorBody = await renderPage("errors/error.ejs", pages.at(-1)[1]);

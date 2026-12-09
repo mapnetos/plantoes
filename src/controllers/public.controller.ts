@@ -84,6 +84,19 @@ function uniqueSummary(weeks: PublicWeek[]): PublicSummaryItem[] {
     .sort((a, b) => a.employee.rotationOrder - b.employee.rotationOrder);
 }
 
+async function validPublicToken(token: string): Promise<boolean> {
+  const settings = await prisma.settings.findUnique({
+    where: { id: 1 },
+    select: { publicCalendarEnabled: true, publicCalendarToken: true },
+  });
+
+  return Boolean(
+    settings?.publicCalendarEnabled &&
+    settings.publicCalendarToken &&
+    settings.publicCalendarToken === token,
+  );
+}
+
 function renderNotFound(res: Response): void {
   res.status(404).render("errors/error", {
     layout: "layouts/auth",
@@ -99,16 +112,7 @@ function renderNotFound(res: Response): void {
 
 export async function publicMonth(req: Request, res: Response): Promise<void> {
   const token = typeof req.params.token === "string" ? req.params.token : "";
-  const publicSettings = await prisma.settings.findUnique({
-    where: { id: 1 },
-    select: { publicCalendarEnabled: true, publicCalendarToken: true },
-  });
-
-  if (
-    !publicSettings?.publicCalendarEnabled ||
-    !publicSettings.publicCalendarToken ||
-    publicSettings.publicCalendarToken !== token
-  ) {
+  if (!(await validPublicToken(token))) {
     renderNotFound(res);
     return;
   }
@@ -161,5 +165,78 @@ export async function publicMonth(req: Request, res: Response): Promise<void> {
     scheduleName: schedule?.name ?? "Escala padrão",
     current: overview.current,
     upcoming: overview.upcoming,
+  });
+}
+
+export async function publicYear(req: Request, res: Response): Promise<void> {
+  const token = typeof req.params.token === "string" ? req.params.token : "";
+  if (!(await validPublicToken(token))) {
+    renderNotFound(res);
+    return;
+  }
+
+  res.setHeader("X-Robots-Tag", "noindex, nofollow, noarchive");
+
+  const today = todayISO();
+  const currentYear = Number.parseInt(today.slice(0, 4), 10);
+  const currentMonth = Number.parseInt(today.slice(5, 7), 10);
+  const year = getYear(req.query.year, currentYear);
+
+  const firstWeek = startOfWeekISO(`${year}-01-01`);
+  const lastWeek = startOfWeekISO(`${year}-12-31`);
+  const gridEnd = addDaysISO(lastWeek, 6);
+
+  const [assignmentMap, holidayMap, settings, schedule] = await Promise.all([
+    getAssignmentMap(firstWeek, gridEnd),
+    getHolidayMap(`${year}-01-01`, `${year}-12-31`),
+    getSettingsOrNull(),
+    getDefaultSchedule(),
+  ]);
+
+  const scheduleDefinition = schedule ? scheduleData(schedule) : REAL_SCHEDULE;
+  const legendMap = new Map<string, Employee>();
+  const weekCounts = new Map<string, number>();
+
+  for (const assignment of assignmentMap.values()) {
+    legendMap.set(assignment.employee.id, assignment.employee);
+    weekCounts.set(assignment.employee.id, (weekCounts.get(assignment.employee.id) ?? 0) + 1);
+  }
+
+  const months = Array.from({ length: 12 }, (_, index) => {
+    const matrix = getMonthMatrix(year, index);
+    return {
+      index,
+      label: (res.locals.monthLabels as string[])[index] as string,
+      weeks: detailsForDays(matrix, assignmentMap, holidayMap, scheduleDefinition),
+    };
+  });
+
+  const legend = [...legendMap.values()]
+    .sort((a, b) => a.rotationOrder - b.rotationOrder)
+    .map((employee) => ({
+      employee,
+      weeks: weekCounts.get(employee.id) ?? 0,
+    }));
+
+  const handoffTime = settings?.handoffTime ?? "10:00";
+  const handoffWeekday = settings?.handoffWeekday ?? 1;
+
+  res.render("public/ano", {
+    layout: "layouts/public",
+    title: `Calendário anual ${year}`,
+    token,
+    year,
+    months,
+    legend,
+    holidayCount: holidayMap.size,
+    handoffTime,
+    handoffWeekday,
+    handoffLabel: handoffLabel(handoffWeekday, handoffTime),
+    scheduleName: schedule?.name ?? "Escala padrão",
+    previousYear: year - 1,
+    nextYear: year + 1,
+    isCurrentYear: year === currentYear,
+    currentMonth,
+    today,
   });
 }

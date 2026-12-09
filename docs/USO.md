@@ -115,9 +115,9 @@ Em **Configurações → Página pública de plantões** o administrador pode:
 - copiar o link tokenizado;
 - gerar um novo link, invalidando o anterior.
 
-A página abre sem login em `/publico/plantoes/<token>` e mostra apenas a escala (mês, técnicos,
-setores, cores, feriados e horários). Não mostra e-mails, telefones, usuários, auditoria nem
-configurações. Detalhes em [Página pública](PAGINA-PUBLICA.md).
+A página abre sem login em `/publico/plantoes/<token>` e mostra apenas a escala (mês, **ano**,
+técnicos, setores, cores, feriados e horários). Não mostra e-mails, telefones, usuários, auditoria
+nem configurações. Detalhes em [Página pública](PAGINA-PUBLICA.md).
 
 ## Feriados
 
