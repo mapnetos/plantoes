@@ -4,6 +4,14 @@ Todas as mudanças relevantes do projeto são registradas aqui.
 O formato segue [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/) e o projeto usa
 [Versionamento Semântico](https://semver.org/lang/pt-BR/).
 
+## [1.2.1] - 2026-12-09
+
+### Corrigido
+
+- Link público era montado a partir de `APP_URL`, que no Coolify inclui a porta interna `:3000`.
+  Agora o link usa o host/protocolo públicos da requisição (respeitando `X-Forwarded-Host`).
+- Documentação do link público atualizada.
+
 ## [1.2.0] - 2026-12-09
 
 ### Adicionado

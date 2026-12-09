@@ -93,7 +93,7 @@
     </section>
 
     <% const publicLink = settings && settings.publicCalendarToken
-      ? appUrl.replace(/\/$/, "") + "/publico/plantoes/" + settings.publicCalendarToken
+      ? (typeof publicBaseUrl !== "undefined" ? publicBaseUrl : appUrl.replace(/\/$/, "")) + "/publico/plantoes/" + settings.publicCalendarToken
       : null; %>
     <section class="card form-card" id="public-page">
       <div class="card-head">

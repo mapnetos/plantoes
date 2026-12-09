@@ -56,9 +56,9 @@ A página é marcada com `noindex, nofollow, noarchive` e o `robots.txt` bloquei
 
 ## Solução de problemas
 
-| Sintoma                      | Verificação                                                     |
-| ---------------------------- | --------------------------------------------------------------- |
-| Link retorna 404             | A opção está salva como habilitada? O token foi regenerado?     |
-| Link aponta para host errado | Confira `APP_URL` na aplicação; o link é montado a partir dele. |
-| Página sem escala            | Confirme técnicos ativos e configuração da âncora.              |
-| Feriados não aparecem        | Importe os feriados em **Plantões → Feriados**.                 |
+| Sintoma                             | Verificação                                                                                                                   |
+| ----------------------------------- | ----------------------------------------------------------------------------------------------------------------------------- |
+| Link retorna 404                    | A opção está salva como habilitada? O token foi regenerado?                                                                   |
+| Link aponta para host/porta errados | O link é montado a partir do host público da requisição (`X-Forwarded-Host`); confira o domínio configurado no proxy/Coolify. |
+| Página sem escala                   | Confirme técnicos ativos e configuração da âncora.                                                                            |
+| Feriados não aparecem               | Importe os feriados em **Plantões → Feriados**.                                                                               |

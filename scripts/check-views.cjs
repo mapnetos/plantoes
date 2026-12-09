@@ -199,7 +199,7 @@ const brandingPalette = {
 const common = {
   appName: "Plantões",
   companyName: "Empresa Exemplo",
-  appVersion: "1.2.0",
+  appVersion: "1.2.1",
   branding,
   brandingPalette,
   brandPresets: [
@@ -249,6 +249,7 @@ const common = {
     "Dezembro",
   ],
   appUrl: "http://localhost:3000",
+  publicBaseUrl: "https://plantoes.example.com",
   year: 2026,
   cspNonce: "nonce",
   csrfToken: "csrf-token",

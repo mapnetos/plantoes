@@ -60,6 +60,9 @@ export async function attachCommonLocals(
   res.locals.weekdayLabels = WEEKDAY_LABELS_SUN;
   res.locals.weekdayShort = WEEKDAY_SHORT_SUN;
   res.locals.appUrl = env.APP_URL;
+  const forwardedHost = req.get("x-forwarded-host")?.split(",")[0]?.trim();
+  const forwardedProto = req.get("x-forwarded-proto")?.split(",")[0]?.trim();
+  res.locals.publicBaseUrl = `${forwardedProto || req.protocol}://${forwardedHost || req.get("host") || new URL(env.APP_URL).host}`;
   res.locals.year = new Date().getFullYear();
   res.locals.appVersion = APP_VERSION;
   res.locals.handoffLabel = handoffLabel;
