@@ -25,6 +25,7 @@ visualizar a escala.
 
 - mês atual, com navegação para mês anterior/próximo;
 - **visão anual** com os 12 meses em miniaturas;
+- cartão **Plantão atual** também na visão anual;
 - domingo como primeira coluna;
 - técnico, setor e cor de cada semana;
 - expediente do dia;

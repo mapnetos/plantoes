@@ -4,6 +4,14 @@ Todas as mudanças relevantes do projeto são registradas aqui.
 O formato segue [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/) e o projeto usa
 [Versionamento Semântico](https://semver.org/lang/pt-BR/).
 
+## [1.2.3] - 2026-12-09
+
+### Adicionado
+
+- Cartão **Plantão atual** também na visão anual da página pública, com técnico, setor, período,
+  próxima troca e escala de horário.
+- Componente compartilhado `partials/public-current.ejs` entre as visões mensal e anual.
+
 ## [1.2.2] - 2026-12-09
 
 ### Adicionado

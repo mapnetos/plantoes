@@ -23,41 +23,7 @@
   </div>
 </div>
 
-<% if (current) { %>
-  <section class="hero-current module-hero" style="--accent: <%= current.employee.color %>; --accent-soft: <%= current.employee.color %>1f;">
-    <div class="hero-current-main">
-      <div class="hero-current-top">
-        <span class="live-dot" aria-hidden="true"></span>
-        <span class="eyebrow">Plantão atual</span>
-      </div>
-      <div class="hero-person">
-        <span class="avatar avatar--xl" style="background: <%= current.employee.color %>; color: <%= contrastColor(current.employee.color) %>;">
-          <%= current.employee.name.charAt(0).toUpperCase() %>
-        </span>
-        <div>
-          <h2><%= current.employee.name %></h2>
-          <p><%= current.employee.sector %></p>
-        </div>
-      </div>
-      <div class="hero-period">
-        <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M7 3v3m10-3v3M4 9h16M5 5h14a1 1 0 0 1 1 1v13a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1Z" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg>
-        <span><%= weekRangeShort(current.weekStart.toISOString().slice(0, 10), handoffWeekday) %></span>
-      </div>
-    </div>
-    <aside class="hero-current-side">
-      <span class="hero-side-label">Próxima troca</span>
-      <strong class="hero-side-date"><%= handoffLabel %></strong>
-      <p>O próximo técnico assume no dia e horário configurados.</p>
-      <div class="hero-side-divider"></div>
-      <span class="hero-side-label">Escala de horário</span>
-      <strong class="hero-side-value"><%= scheduleName %></strong>
-    </aside>
-  </section>
-<% } else { %>
-  <section class="alert alert--warning" role="alert">
-    <span class="alert-text">A escala ainda não foi configurada.</span>
-  </section>
-<% } %>
+<%- include("../partials/public-current") %>
 
 <% if (summary.length > 0) { %>
   <section class="month-legend" aria-label="Técnicos no mês">

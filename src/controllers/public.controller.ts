@@ -186,11 +186,12 @@ export async function publicYear(req: Request, res: Response): Promise<void> {
   const lastWeek = startOfWeekISO(`${year}-12-31`);
   const gridEnd = addDaysISO(lastWeek, 6);
 
-  const [assignmentMap, holidayMap, settings, schedule] = await Promise.all([
+  const [assignmentMap, holidayMap, settings, schedule, overview] = await Promise.all([
     getAssignmentMap(firstWeek, gridEnd),
     getHolidayMap(`${year}-01-01`, `${year}-12-31`),
     getSettingsOrNull(),
     getDefaultSchedule(),
+    getScheduleOverview(),
   ]);
 
   const scheduleDefinition = schedule ? scheduleData(schedule) : REAL_SCHEDULE;
@@ -237,6 +238,8 @@ export async function publicYear(req: Request, res: Response): Promise<void> {
     nextYear: year + 1,
     isCurrentYear: year === currentYear,
     currentMonth,
+    current: overview.current,
+    upcoming: overview.upcoming,
     today,
   });
 }

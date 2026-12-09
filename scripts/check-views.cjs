@@ -199,7 +199,7 @@ const brandingPalette = {
 const common = {
   appName: "Plantões",
   companyName: "Empresa Exemplo",
-  appVersion: "1.2.2",
+  appVersion: "1.2.3",
   branding,
   brandingPalette,
   brandPresets: [
@@ -493,6 +493,8 @@ const pages = [
       nextYear: 2027,
       isCurrentYear: true,
       currentMonth: 12,
+      current: assignment,
+      upcoming: [assignment],
       today: "2026-12-08",
     },
   ],
