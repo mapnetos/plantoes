@@ -4,6 +4,15 @@ Todas as mudanças relevantes do projeto são registradas aqui.
 O formato segue [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/) e o projeto usa
 [Versionamento Semântico](https://semver.org/lang/pt-BR/).
 
+## [1.2.4] - 2026-12-09
+
+### Alterado
+
+- Navegação pública limitada ao **ano atual**; o próximo ano só é liberado a partir de julho
+  (6 meses antes de janeiro). Anos anteriores e anos além do permitido são bloqueados.
+- Setas de navegação pública ficam desabilitadas quando o limite é atingido.
+- Acesso manual por URL (`?year=...`) também é normalizado para o intervalo permitido.
+
 ## [1.2.3] - 2026-12-09
 
 ### Adicionado

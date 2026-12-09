@@ -6,15 +6,27 @@
   </div>
   <div class="page-actions">
     <div class="segmented" role="group" aria-label="Navegação do mês">
-      <a class="segmented-btn" href="/publico/plantoes/<%= token %>?year=<%= previous.year %>&month=<%= previous.month %>" aria-label="Mês anterior">
-        <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="m15 6-6 6 6 6" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/></svg>
-      </a>
+      <% if (canGoPreviousMonth) { %>
+        <a class="segmented-btn" href="/publico/plantoes/<%= token %>?year=<%= previous.year %>&month=<%= previous.month %>" aria-label="Mês anterior">
+          <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="m15 6-6 6 6 6" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </a>
+      <% } else { %>
+        <span class="segmented-btn is-disabled" aria-disabled="true" aria-label="Mês anterior indisponível" title="Mês anterior indisponível">
+          <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="m15 6-6 6 6 6" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </span>
+      <% } %>
       <% if (!isCurrentMonth) { %>
         <a class="segmented-btn segmented-btn--text" href="/publico/plantoes/<%= token %>">Hoje</a>
       <% } %>
-      <a class="segmented-btn" href="/publico/plantoes/<%= token %>?year=<%= next.year %>&month=<%= next.month %>" aria-label="Próximo mês">
-        <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="m9 6 6 6-6 6" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/></svg>
-      </a>
+      <% if (canGoNextMonth) { %>
+        <a class="segmented-btn" href="/publico/plantoes/<%= token %>?year=<%= next.year %>&month=<%= next.month %>" aria-label="Próximo mês">
+          <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="m9 6 6 6-6 6" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </a>
+      <% } else { %>
+        <span class="segmented-btn is-disabled" aria-disabled="true" aria-label="Próximo mês indisponível" title="Próximo mês indisponível">
+          <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="m9 6 6 6-6 6" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </span>
+      <% } %>
     </div>
     <a class="btn btn-light" href="/publico/plantoes/<%= token %>/ano?year=<%= year %>">
       <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M4 5h6v6H4V5Zm10 0h6v6h-6V5ZM4 14h6v6H4v-6Zm10 0h6v6h-6v-6Z" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/></svg>

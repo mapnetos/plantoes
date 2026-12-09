@@ -117,7 +117,8 @@ Em **Configurações → Página pública de plantões** o administrador pode:
 
 A página abre sem login em `/publico/plantoes/<token>` e mostra apenas a escala (mês, **ano**,
 plantão atual, técnicos, setores, cores, feriados e horários). Não mostra e-mails, telefones, usuários, auditoria
-nem configurações. Detalhes em [Página pública](PAGINA-PUBLICA.md).
+nem configurações. A navegação é limitada ao **ano atual**; o próximo ano é liberado a partir de
+julho. Detalhes em [Página pública](PAGINA-PUBLICA.md).
 
 ## Feriados
 

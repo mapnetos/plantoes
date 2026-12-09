@@ -199,7 +199,7 @@ const brandingPalette = {
 const common = {
   appName: "Plantões",
   companyName: "Empresa Exemplo",
-  appVersion: "1.2.3",
+  appVersion: "1.2.4",
   branding,
   brandingPalette,
   brandPresets: [
@@ -458,6 +458,8 @@ const pages = [
       summary: [{ employee, weeks: 2, firstWeek: "2026-12-07", lastWeek: "2026-12-14" }],
       previous: { year: 2026, month: 11 },
       next: { year: 2027, month: 1 },
+      canGoPreviousMonth: true,
+      canGoNextMonth: true,
       isCurrentMonth: true,
       today: "2026-12-08",
       handoffTime: "10:00",
@@ -491,6 +493,8 @@ const pages = [
       scheduleName: schedule.name,
       previousYear: 2025,
       nextYear: 2027,
+      canGoPreviousYear: false,
+      canGoNextYear: true,
       isCurrentYear: true,
       currentMonth: 12,
       current: assignment,

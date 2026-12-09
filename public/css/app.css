@@ -2852,6 +2852,7 @@ button {
   place-items: center;
   min-width: 34px;
   height: 32px;
+  cursor: pointer;
   padding: 0 8px;
   color: var(--text-soft);
   border-radius: 8px;
@@ -2862,6 +2863,12 @@ button {
 .segmented-btn:hover {
   background: var(--surface-3);
   text-decoration: none;
+}
+
+.segmented-btn.is-disabled {
+  opacity: 0.38;
+  cursor: not-allowed;
+  pointer-events: none;
 }
 
 .segmented-btn svg {

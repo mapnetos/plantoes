@@ -33,6 +33,13 @@ visualizar a escala.
 - plantão atual e próximas semanas;
 - painel flutuante ao clicar em um dia.
 
+## Limite de navegação
+
+A página pública mostra somente o **ano atual**. O **próximo ano** é liberado apenas a partir de
+**julho** (6 meses antes de janeiro). Anos anteriores e anos além desse limite não podem ser
+acessados, inclusive por URL manual (`?year=...`): o sistema normaliza para o intervalo permitido.
+As setas de navegação ficam desabilitadas nos limites.
+
 ## O que ela não mostra
 
 - e-mails, telefones ou observações de técnicos;

@@ -28,9 +28,44 @@ interface PublicSummaryItem {
   lastWeek: string;
 }
 
-function shiftMonth(year: number, month: number, delta: number): { year: number; month: number } {
+interface PublicYearRange {
+  currentYear: number;
+  minYear: number;
+  maxYear: number;
+  allowNextYear: boolean;
+}
+
+/** Só o ano atual e, a partir de julho (6 meses até janeiro), o próximo ano. */
+function publicYearRange(today: string): PublicYearRange {
+  const currentYear = Number.parseInt(today.slice(0, 4), 10);
+  const currentMonth = Number.parseInt(today.slice(5, 7), 10);
+  const allowNextYear = currentMonth >= 7;
+
+  return {
+    currentYear,
+    minYear: currentYear,
+    maxYear: allowNextYear ? currentYear + 1 : currentYear,
+    allowNextYear,
+  };
+}
+
+function clampPublicYear(year: number, range: PublicYearRange): number {
+  return Math.min(range.maxYear, Math.max(range.minYear, year));
+}
+
+function shiftMonthClamped(
+  year: number,
+  month: number,
+  delta: number,
+  range: PublicYearRange,
+): { year: number; month: number } {
   const date = new Date(Date.UTC(year, month - 1 + delta, 1));
-  return { year: date.getUTCFullYear(), month: date.getUTCMonth() + 1 };
+  const shiftedYear = date.getUTCFullYear();
+  const shiftedMonth = date.getUTCMonth() + 1;
+
+  if (shiftedYear < range.minYear) return { year: range.minYear, month: 1 };
+  if (shiftedYear > range.maxYear) return { year: range.maxYear, month: 12 };
+  return { year: shiftedYear, month: shiftedMonth };
 }
 
 function detailsForDays(
@@ -120,9 +155,10 @@ export async function publicMonth(req: Request, res: Response): Promise<void> {
   res.setHeader("X-Robots-Tag", "noindex, nofollow, noarchive");
 
   const today = todayISO();
-  const currentYear = Number.parseInt(today.slice(0, 4), 10);
+  const range = publicYearRange(today);
+  const currentYear = range.currentYear;
   const currentMonth = Number.parseInt(today.slice(5, 7), 10);
-  const year = getYear(req.query.year, currentYear);
+  const year = clampPublicYear(getYear(req.query.year, currentYear), range);
   const month = getMonth(req.query.month, currentMonth);
   const matrix = getMonthMatrix(year, month - 1);
 
@@ -144,8 +180,10 @@ export async function publicMonth(req: Request, res: Response): Promise<void> {
   const summary = uniqueSummary(weeks);
   const handoffTime = settings?.handoffTime ?? "10:00";
   const handoffWeekday = settings?.handoffWeekday ?? 1;
-  const previous = shiftMonth(year, month, -1);
-  const next = shiftMonth(year, month, 1);
+  const previous = shiftMonthClamped(year, month, -1, range);
+  const next = shiftMonthClamped(year, month, 1, range);
+  const canGoPreviousMonth = !(year === range.minYear && month === 1);
+  const canGoNextMonth = !(year === range.maxYear && month === 12);
 
   res.render("public/plantoes", {
     layout: "layouts/public",
@@ -157,6 +195,8 @@ export async function publicMonth(req: Request, res: Response): Promise<void> {
     summary,
     previous,
     next,
+    canGoPreviousMonth,
+    canGoNextMonth,
     isCurrentMonth: year === currentYear && month === currentMonth,
     today,
     handoffTime,
@@ -178,9 +218,12 @@ export async function publicYear(req: Request, res: Response): Promise<void> {
   res.setHeader("X-Robots-Tag", "noindex, nofollow, noarchive");
 
   const today = todayISO();
-  const currentYear = Number.parseInt(today.slice(0, 4), 10);
+  const range = publicYearRange(today);
+  const currentYear = range.currentYear;
   const currentMonth = Number.parseInt(today.slice(5, 7), 10);
-  const year = getYear(req.query.year, currentYear);
+  const year = clampPublicYear(getYear(req.query.year, currentYear), range);
+  const canGoPreviousYear = year > range.minYear;
+  const canGoNextYear = year < range.maxYear;
 
   const firstWeek = startOfWeekISO(`${year}-01-01`);
   const lastWeek = startOfWeekISO(`${year}-12-31`);
@@ -234,8 +277,10 @@ export async function publicYear(req: Request, res: Response): Promise<void> {
     handoffWeekday,
     handoffLabel: handoffLabel(handoffWeekday, handoffTime),
     scheduleName: schedule?.name ?? "Escala padrão",
-    previousYear: year - 1,
-    nextYear: year + 1,
+    previousYear: canGoPreviousYear ? year - 1 : null,
+    nextYear: canGoNextYear ? year + 1 : null,
+    canGoPreviousYear,
+    canGoNextYear,
     isCurrentYear: year === currentYear,
     currentMonth,
     current: overview.current,
